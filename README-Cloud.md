@@ -38,7 +38,7 @@ No Git? Run `npm run build`, then in Pages choose Create → Upload assets and u
 | Blog posts (sample content) | `src/data/blog.ts`, read through `src/lib/content.ts` |
 | Latest updates | `src/data/updates.ts` |
 | Privacy and Terms text | `src/data/legal.ts` |
-| Logo and favicon | `src/components/Logo.tsx`, `public/favicon.svg` |
+| Logo and favicon | `src/components/Logo.tsx`, `public/logo.png`, `index.html` |
 | Sitemap | `public/sitemap.xml` (add new pages by hand) |
 
 Product URLs are built once from `site.domain` and used everywhere. To launch a product, deploy it on its subdomain and change its `status` to `'live'`.
