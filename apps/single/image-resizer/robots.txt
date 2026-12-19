@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://image-resizer.shreedesk.in/sitemap.xml

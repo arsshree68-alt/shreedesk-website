@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pdf-to-jpg.shreedesk.in/sitemap.xml

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://json-formatter.shreedesk.in/sitemap.xml

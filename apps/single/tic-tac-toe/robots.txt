@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tic-tac-toe.shreedesk.in/sitemap.xml

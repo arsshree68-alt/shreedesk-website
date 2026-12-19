@@ -1,1 +1,4 @@
-/* /index.html 200
+# Pages supplies the SPA fallback. Preserve individual HTML routes.
+/home / 301
+/privacy-policy /privacy 301
+/terms-and-conditions /terms 301

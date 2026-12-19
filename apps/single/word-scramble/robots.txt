@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://word-scramble.shreedesk.in/sitemap.xml

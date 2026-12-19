@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://statistics-calculator.shreedesk.in/sitemap.xml

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rotate-pdf.shreedesk.in/sitemap.xml

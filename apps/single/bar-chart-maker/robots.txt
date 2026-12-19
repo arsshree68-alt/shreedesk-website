@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bar-chart-maker.shreedesk.in/sitemap.xml

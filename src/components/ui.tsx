@@ -1,93 +1,135 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import {
+  Search,
+  X,
 
-export const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
-
-export function Section({ id, children, className = '' }: { id?: string; children: ReactNode; className?: string }) {
+  FileText,
+  ChartNoAxesColumn,
+  BookOpen,
+  FlaskConical,
+  Gamepad2,
+  CircleCheck,
+} from 'lucide-react'
+import { site } from '../config/site.ts'
+import type { Product } from '../types/content.ts'
+export function Brand() {
   return (
-    <section id={id} className={`scroll-mt-20 py-16 sm:py-20 ${className}`}>
-      <div className={wrap}>{children}</div>
-    </section>
-  );
+    <Link to="/" className="brand" aria-label={site.name + ' home'}>
+      <span className="logocrop"><img src="/logo.webp" alt="" /></span>
+      {site.name}
+    </Link>
+  )
 }
-
-export function SectionHeading({ title, text, as: Tag = 'h2' }: { title: string; text?: string; as?: 'h1' | 'h2' }) {
+export function Action({
+  to,
+  children,
+  secondary = false,
+}: {
+  to: string
+  children: ReactNode
+  secondary?: boolean
+}) {
   return (
-    <div className="max-w-2xl">
-      <Tag className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</Tag>
-      {text && <p className="mt-4 text-lg text-slate-600">{text}</p>}
+    <Link to={to} className={'button ' + (secondary ? 'secondary' : 'primary')}>
+      {children}
+    </Link>
+  )
+}
+export function SectionTitle({
+  children,
+  link,
+  label,
+}: {
+  children: ReactNode
+  link?: string
+  label?: string
+}) {
+  return (
+    <div className="section-title flex items-center justify-between gap-4">
+      <h2>{children}</h2>
+      {link && (
+        <Link to={link} className="text-link">
+          {label}
+        </Link>
+      )}
     </div>
-  );
+  )
 }
-
-export function PageHeader({ title, text }: { title: string; text?: string }) {
+export function Intro({ title, text }: { title: string; text: string }) {
   return (
-    <div className="border-b border-slate-200 bg-slate-50">
-      <div className={`${wrap} py-14`}>
-        <SectionHeading as="h1" title={title} text={text} />
-      </div>
+    <div className="intro">
+      <h1>{title}</h1>
+      <p>{text}</p>
     </div>
-  );
+  )
 }
-
-interface ButtonProps {
-  children: ReactNode;
-  to?: string;
-  href?: string;
-  variant?: 'primary' | 'secondary';
-  className?: string;
-  type?: 'button' | 'submit';
-  disabled?: boolean;
+const icons = {
+  document: FileText,
+  pdf: FileText,
+  chart: ChartNoAxesColumn,
+  game: Gamepad2,
+  book: BookOpen,
+  lab: FlaskConical,
 }
-
-export function Button({ children, to, href, variant = 'primary', className = '', ...rest }: ButtonProps) {
-  const cls = `inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-    variant === 'primary' ? 'bg-brand-700 text-white hover:bg-brand-600' : 'border border-slate-300 bg-white text-ink hover:bg-slate-50'
-  } ${className}`;
-  if (to) return <Link to={to} className={cls}>{children}</Link>;
-  if (href) return <a href={href} className={cls} target="_blank" rel="noopener noreferrer">{children}</a>;
-  return <button className={cls} {...rest}>{children}</button>;
-}
-
-interface FilterProps {
-  query: string;
-  onQuery: (v: string) => void;
-  label: string;
-  options: string[];
-  value: string;
-  onChange: (v: string) => void;
-}
-
-export function FilterBar({ query, onQuery, label, options, value, onChange }: FilterProps) {
+export function ProductMark({ icon }: { icon: Product['icon'] }) {
+  const Icon = icons[icon]
   return (
-    <div className="space-y-4">
-      <div className="relative max-w-md">
-        <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => onQuery(e.target.value)}
-          placeholder={label}
-          aria-label={label}
-          className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3 text-sm outline-none focus:border-brand-600"
-        />
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-        {options.map((o) => (
-          <button
-            key={o}
-            type="button"
-            aria-pressed={value === o}
-            onClick={() => onChange(o)}
-            className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-              value === o ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400'
-            }`}
-          >
-            {o}
-          </button>
-        ))}
-      </div>
+    <span className={'mark ' + icon} aria-hidden="true">
+      {icon === 'pdf' ? (
+        <svg
+          viewBox="0 0 32 36"
+          width="29"
+          height="32"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinejoin="round"
+        >
+          <path d="M6 19V5Q6 2 9 2H20L27 9V19M20 2V10H27M6 31Q6 34 9 34H24Q27 34 27 31" />
+          <path
+            d="M3 28V20H6C10 20 10 25 6 25H3M13 20V28H15C21 28 21 20 15 20ZM23 28V20H29M23 24H28"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <Icon size={30} strokeWidth={icon === 'chart' ? 3.5 : 2} />
+      )}
+    </span>
+  )
+}
+export function Status({ product }: { product: Product }) {
+  return (
+    <span className="status live" title={product.name}>
+      <CircleCheck size={14} />
+      Available
+    </span>
+  )
+}
+export function SearchField({
+  label,
+  value,
+  change,
+}: {
+  label: string
+  value: string
+  change: (q: string) => void
+}) {
+  return (
+    <div className="search-field">
+      <Search size={20} />
+      <input
+        aria-label={label}
+        placeholder={label}
+        maxLength={120}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      />
+      {value && (
+        <button aria-label="Clear search" onClick={() => change('')}>
+          <X size={18} />
+        </button>
+      )}
     </div>
-  );
+  )
 }

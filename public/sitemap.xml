@@ -2,13 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://shreedesk.in/</loc></url>
   <url><loc>https://shreedesk.in/products</loc></url>
-  <url><loc>https://shreedesk.in/about</loc></url>
+  <url><loc>https://shreedesk.in/solutions</loc></url>
   <url><loc>https://shreedesk.in/blog</loc></url>
+  <url><loc>https://shreedesk.in/about</loc></url>
   <url><loc>https://shreedesk.in/contact</loc></url>
   <url><loc>https://shreedesk.in/privacy</loc></url>
   <url><loc>https://shreedesk.in/terms</loc></url>
-  <url><loc>https://shreedesk.in/blog/organise-your-digital-workspace</loc></url>
-  <url><loc>https://shreedesk.in/blog/everyday-pdf-tasks</loc></url>
-  <url><loc>https://shreedesk.in/blog/clean-data-before-analysis</loc></url>
-  <url><loc>https://shreedesk.in/blog/notes-on-building-simple-web-tools</loc></url>
+  <url><loc>https://shreedesk.in/products/office</loc></url>
+  <url><loc>https://shreedesk.in/products/pdfmaster</loc></url>
+  <url><loc>https://shreedesk.in/products/data</loc></url>
+  <url><loc>https://shreedesk.in/products/play</loc></url>
+  <url><loc>https://shreedesk.in/products/blog</loc></url>
+  <url><loc>https://shreedesk.in/products/labs</loc></url>
+  <url><loc>https://shreedesk.in/blog/clean-a-spreadsheet</loc></url>
+  <url><loc>https://shreedesk.in/blog/check-before-sharing-a-pdf</loc></url>
+  <url><loc>https://shreedesk.in/blog/organise-project-files</loc></url>
 </urlset>

@@ -1,17 +1,25 @@
-import { site } from '../config/site';
-import { useSeo } from '../hooks/useSeo';
-import { Ecosystem, Features, Hero, Newsletter, Updates, Why } from '../sections/HomeSections';
-
-export default function Home() {
-  useSeo(site.name, site.description);
+import { Hero, Why, Updates, Newsletter } from '../sections/HomeSections.tsx'
+import { SectionTitle } from '../components/UI.tsx'
+import { ProductCard } from '../components/Cards.tsx'
+import { products } from '../data/products.ts'
+import { site } from '../config/site.ts'
+export function Home() {
   return (
     <>
       <Hero />
-      <Ecosystem />
-      <Features />
+      <section className="wrap band product-section" id="products" tabIndex={-1}>
+        <SectionTitle link="/products" label="View all products">
+          Our Products
+        </SectionTitle>
+        <div className="grid-cards">
+          {products.slice(0, 6).map((p) => (
+            <ProductCard key={p.slug} product={p} />
+          ))}
+        </div>
+      </section>
       <Why />
-      <Updates />
-      <Newsletter />
+      {site.features.latestUpdates && <Updates />}
+      {site.features.newsletter && <Newsletter />}
     </>
-  );
+  )
 }

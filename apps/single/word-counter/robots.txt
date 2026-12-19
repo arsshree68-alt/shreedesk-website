@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://word-counter.shreedesk.in/sitemap.xml

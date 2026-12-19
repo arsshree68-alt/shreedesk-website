@@ -1,0 +1,58 @@
+'use strict'
+if(tool==='qr-code-generator'){
+setup(`<label>URL or text<textarea id="content" rows="3" maxlength="1500" placeholder="https://shreedesk.in"></textarea></label><div class="buttons"><button id="run" class="primary">Generate QR code</button></div><div id="output"></div>`)
+$('content').oninput=()=>$('output').replaceChildren()
+$('run').onclick=guard(()=>{
+const value=$('content').value.trim()
+if(!value)throw Error('Enter a URL or some text.')
+if(new TextEncoder().encode(value).length>1500)throw Error('Shorten your text to 1,500 UTF-8 bytes.')
+const qr=qrcode(0,'M');qr.addData(value,'Byte');qr.make()
+const n=qr.getModuleCount(),unit=Math.ceil(720/(n+8)),c=el('canvas','');c.width=c.height=(n+8)*unit;c.className='qr'
+const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#061737'
+for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*unit,(y+4)*unit,unit,unit)
+$('output').replaceChildren(c,button('Download QR code as PNG',guard(async()=>download(await canvasBlob(c),'qr-code.png'))))
+})
+}
+if(tool==='image-resizer'){
+setup(`<label>Choose a photo or graphic<input type="file" id="image" accept="image/png,image/jpeg,image/webp"></label><p id="original"></p><div class="pair"><label>Width (px)<input id="width" type="number" min="1" max="8192"></label><label>Height (px)<input id="height" type="number" min="1" max="8192"></label></div><div class="checks"><label><input id="lock" type="checkbox" checked>Keep proportions</label></div><div class="pair"><label>Output<select id="format"><option>PNG</option><option>JPEG</option><option>WebP</option></select></label><label id="qualityLabel" hidden>Quality (%)<input type="number" id="quality" value="90" min="1" max="100"></label></div><div class="buttons"><button id="run" class="primary">Resize image</button></div><div id="output"></div>`)
+let image,job=0
+workspace.addEventListener('input',()=>$('output').replaceChildren())
+$('image').onchange=guard(async e=>{const id=++job;image=null;$('original').textContent='';const f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Choose JPEG, PNG or WebP.');const next=await imageFrom(f);if(id!==job)return;image=next;$('width').value=image.naturalWidth;$('height').value=image.naturalHeight;$('original').textContent=`Original: ${image.naturalWidth} × ${image.naturalHeight} · ${formatSize(f.size)}`})
+$('width').oninput=()=>{if(image&&$('lock').checked)$('height').value=Math.max(1,Math.round($('width').value*image.naturalHeight/image.naturalWidth))}
+$('height').oninput=()=>{if(image&&$('lock').checked)$('width').value=Math.max(1,Math.round($('height').value*image.naturalWidth/image.naturalHeight))}
+$('lock').onchange=()=>$('width').oninput()
+$('format').onchange=()=>$('qualityLabel').hidden=$('format').value==='PNG'
+$('run').onclick=guard(async()=>{
+if(!image)throw Error('Choose an image first.')
+const w=+$('width').value,h=+$('height').value,type=$('format').value.toLowerCase(),quality=+$('quality').value
+if(![w,h].every(n=>Number.isInteger(n)&&n>0&&n<=8192)||w*h>20000000)throw Error('Use 1–8,192 pixels per side and at most 20 megapixels.')
+if(type!=='png'&&(quality<1||quality>100))throw Error('Choose a quality from 1 to 100.')
+const c=el('canvas','');c.width=w;c.height=h;c.className='preview';const ctx=c.getContext('2d');if(type==='jpeg'){ctx.fillStyle='white';ctx.fillRect(0,0,w,h)}
+ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,w,h)
+const blob=await canvasBlob(c,'image/'+type,quality/100)
+$('output').replaceChildren(c,button(`Download ${w} × ${h} · ${formatSize(blob.size)}`,()=>download(blob,'resized.'+blob.type.split('/')[1])))})
+}
+if(tool==='json-formatter'){
+setup(`<label>JSON<textarea rows="10" spellcheck="false" id="raw" placeholder='{"city":"Patna","total":14}'></textarea></label><div class="buttons"><button class="primary" id="format">Format</button><button id="mini">Minify</button><button id="check">Validate</button><button id="save">Download JSON</button><button id="copy">Copy</button></div>`)
+for(const id of ['format','mini','check','save'])$(id).onclick=guard(()=>{const value=JSON.parse($('raw').value);if(id==='save')download($('raw').value,'data.json','application/json');if(id==='format'||id==='mini')$('raw').value=JSON.stringify(value,null,id==='format'?2:0);statusText('Valid JSON.')})
+$('copy').onclick=()=>copyText($('raw'))
+}
+if(tool==='contrast-checker'){
+setup(`<div class="pair">${['Text','Background'].map((s,i)=>`<label>${s} colour<div class="swatch"><input type="color" aria-label="Choose ${s}" id="picker${i}"><input id="hex${i}" aria-label="${s} hex" value="${i?'#FFFFFF':'#103B87'}" maxlength="7"></div></label>`).join('')}</div><div class="result" id="sample"><strong>ShreeDesk</strong><br>The quick brown fox jumps over the lazy dog.</div><div class="metrics" id="numbers" aria-live="polite"></div>`)
+function update(){const colors=[$('hex0').value,$('hex1').value];$('numbers').replaceChildren();if(!colors.every(c=>/^#[\da-f]{6}$/i.test(c)))return $('numbers').append(el('div','Enter # followed by six hex digits.'))
+colors.forEach((c,i)=>$('picker'+i).value=c)
+const r=contrast(...colors);$('sample').style.color=colors[0];$('sample').style.background=colors[1]
+for(const [name,t] of [['Contrast',0],['AA normal',4.5],['AA large',3],['AAA normal',7],['AAA large',4.5]]){const box=el('div',name);box.prepend(el('strong',!t?r.toFixed(2)+':1':r>=t?'Pass':'Fail'));$('numbers').append(box)}}
+for(let i=0;i<2;i++){$('picker'+i).oninput=()=>{$('hex'+i).value=$('picker'+i).value.toUpperCase();update()};$('hex'+i).oninput=update}update()
+}
+if(tool==='unit-converter'){
+const units={Length:{Metres:1,Kilometres:1000,Centimetres:.01,Millimetres:.001,Miles:1609.344,Yards:.9144,Feet:.3048,Inches:.0254},Mass:{Kilograms:1,Grams:.001,Tonnes:1000,Pounds:.45359237,Ounces:.028349523125},Area:{'Square metres':1,'Square feet':.09290304,'Square kilometres':1e6,Hectares:1e4,Acres:4046.8564224},Temperature:{Celsius:[1,0],Fahrenheit:[5/9,32],Kelvin:[1,273.15]},Storage:{Bytes:1,KB:1e3,MB:1e6,GB:1e9,TB:1e12,KiB:1024,MiB:1024**2,GiB:1024**3,TiB:1024**4}}
+setup(`<label>Quantity<select id="category"></select></label><label>Value<input type="number" step="any" id="value" value="1"></label><div class="pair"><label>From<select id="from"></select></label><label>To<select id="to"></select></label></div><div class="result" id="answer" aria-live="polite"></div><button id="swap">Swap units</button>`)
+function options(id,obj){$(id).replaceChildren(...Object.keys(obj).map(k=>new Option(k,k)))}
+function convert(){const u=units[$('category').value],a=u[$('from').value],b=u[$('to').value],n=$('value').valueAsNumber
+const out=Array.isArray(a)?(n-a[1])*a[0]/b[0]+b[1]:n*a/b
+$('answer').textContent=Number.isFinite(out)?`${+out.toPrecision(12)} ${$('to').value}`:'Enter a finite number.'}
+function load(){for(const id of ['from','to'])options(id,units[$('category').value]);$('to').selectedIndex=1;convert()}
+options('category',units);$('category').onchange=load;for(const id of ['value','from','to'])$(id).oninput=convert
+$('swap').onclick=()=>{const v=$('from').value;$('from').value=$('to').value;$('to').value=v;convert()};load()
+}

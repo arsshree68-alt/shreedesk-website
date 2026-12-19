@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://qr-code-generator.shreedesk.in/sitemap.xml

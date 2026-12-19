@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://shreedesk.in/sitemap.xml
