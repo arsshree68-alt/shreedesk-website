@@ -180,8 +180,12 @@ export const products: Product[] = [
     "url": "https://blog.shreedesk.in",
     "local": "/apps/blog/",
     "description": "Follow six step-by-step guides to everyday tasks.",
-    "overview": "Step-by-step tutorials on PDFs, data, productivity and browser tools. Search by task or explore a topic.",
+    "overview": "Essays on privacy, AI and digital life, with step-by-step tutorials on PDFs, data, productivity and browser tools. Search by task or explore a topic.",
     "uses": [
+      "Privacy is a myth. Or have we just stopped asking?",
+      "The AI dilemma: a helpful assistant, or a habit we cannot drop?",
+      "If the app is free, what are you paying with?",
+      "Instant answers, slower understanding",
       "How to combine scanned pages into one PDF",
       "Why a smaller PDF can become harder to read",
       "How to keep leading zeros in CSV data",
@@ -190,6 +194,26 @@ export const products: Product[] = [
       "Turn meeting notes into an action list"
     ],
     "tools": [
+      {
+        "slug": "privacy-is-a-myth",
+        "title": "Privacy is a myth. Or have we just stopped asking?",
+        "desc": "We say privacy is dead, then lock the bathroom door. What we really mean, and what we can still protect."
+      },
+      {
+        "slug": "the-ai-dilemma",
+        "title": "The AI dilemma: a helpful assistant, or a habit we cannot drop?",
+        "desc": "AI can save hours. It can also take away the practice that makes us good at our work."
+      },
+      {
+        "slug": "free-apps",
+        "title": "If the app is free, what are you paying with?",
+        "desc": "Free services cost money to run. It is worth knowing where that money comes from."
+      },
+      {
+        "slug": "slow-down",
+        "title": "Instant answers, slower understanding",
+        "desc": "Search gives us answers in seconds. Understanding still takes as long as it always did."
+      },
       {
         "slug": "combine-scans",
         "title": "How to combine scanned pages into one PDF",

@@ -1,0 +1,5 @@
+How to add a blog post
+
+Create a new .md file in this folder, for example 5-my-topic.md.
+Line 1: title. Line 2: short summary. Line 3: empty. Then the article. Start a sub-heading with "## ".
+Commit, then rebuild with: npm run build (inside apps).

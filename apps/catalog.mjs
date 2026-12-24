@@ -1,3 +1,4 @@
+import {readdirSync,readFileSync} from 'node:fs'
 export const person = 'Abhishek Raj Shrivastava'
 export const email = 'shreedesk.ars@gmail.com'
 export const origin='https://shreedesk.in'
@@ -28,7 +29,7 @@ play:{name:'ShreeDesk Play',brand:'Play',icon:'Gamepad2',color:'#703cd2',title:'
  ['word-scramble','Word scramble','Shuffle','Unscramble five words with a clue for each round.','Read the hint and rearrange the letters. Try again after a wrong answer or reveal a difficult word. Only solved words add a point.'],
  ['reaction-test','Reaction time test','Timer','Test how quickly you react to a colour change over five rounds.','Press start and wait for the panel to say Tap now. Click, tap or press Space when it changes. An early click restarts the round. Device and display latency affect the result.']
 ]},
-blog:{name:'ShreeDesk Blog',brand:'Blog',icon:'BookOpen',color:'#a94d08',title:'PDF, data and productivity guides',desc:'Step-by-step tutorials on PDFs, data, productivity and browser tools. Search by task or explore a topic.',tools:[]},
+blog:{name:'ShreeDesk Blog',brand:'Blog',icon:'BookOpen',color:'#a94d08',title:'Essays and practical guides',desc:'Essays on privacy, AI and digital life, with step-by-step tutorials on PDFs, data, productivity and browser tools. Search by task or explore a topic.',tools:[]},
 labs:{name:'ShreeDesk Labs',brand:'Labs',icon:'FlaskConical',color:'#076baf',title:'Image, QR and developer tools',desc:'Create QR codes, resize images, format JSON, check contrast or convert units. Try each utility without an account.',tools:[
  ['qr-code-generator','QR code generator','QrCode','Make a downloadable QR code for a link or plain text.','Paste a complete web address including https or enter a short message. Generate the code and scan it with a phone before printing. The destination is encoded directly.'],
  ['photo-signature-resizer','Photo & Signature Resizer in KB','Image','Resize a photo or signature to the pixel size and KB limit your form asks for.','Enter the width, height and maximum KB written in your form notification, then choose your image. Fit the whole image on a white background, or crop it from the centre. Use the size stated in the official notification. Your file is not uploaded.'],
@@ -64,4 +65,10 @@ export const guides=[
  ['Name the next action','“Discuss brochure” is difficult to finish. “Mira to send the corrected two-page brochure by Friday” identifies the owner, the deliverable and the deadline. Add that sentence as a task.'],
  ['Keep a portable copy','Mark finished actions after checking the result. Download the checklist before changing devices or clearing browser storage. At the next meeting, start with open items and update dates explicitly.']]]
 ]
+const dir=new URL('./posts/',import.meta.url)
+const posts=readdirSync(dir).filter(f=>f.endsWith('.md')).sort().map(f=>{const [title,desc,,...body]=readFileSync(new URL(f,dir),'utf8').replace(/\r/g,'').trim().split('\n')
+const safe=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;')
+const parts=body.join('\n').split(/^## /m).map((block,i)=>{const lines=block.trim().split('\n'),head=i?lines.shift():'';return [safe(head),lines.join('\n').trim().split(/\n\s*\n/).map(safe).join('</p><p>')]})
+return [f.slice(0,-3).replace(/^\d+-/,''),title,'Essays','BookOpen',desc,null,parts]})
+guides.unshift(...posts)
 sites.blog.tools=guides.map(([id,title,topic,icon,desc])=>[id,title,icon,desc,topic])

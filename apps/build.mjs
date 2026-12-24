@@ -45,9 +45,9 @@ else{
 content=`<a class="back" href="${r}">${icon('ArrowLeft')} All ${noun}</a><article><b>${icon(mark)} ${detail&&blog?hint:s.name}</b><h1>${title}</h1><p>${desc}</p>`
 if(detail&&blog){
 const [,,,,,related,parts]=guides.find(t=>t[0]===id)
-const [app,key]=related.split('/')
-const target=sites[app].tools.find(t=>t[0]===key)
-content+=`<div class="by">${portrait} By ${person}</div>`+parts.map(([a,b])=>`<h2>${a}</h2><p>${b}</p>`).join('')+`<a class="btn primary" href="https://${app}.shreedesk.in/${key}/">Open ${target[1]} ${icon('ArrowUpRight')}</a>`
+const [app,key]=related?related.split('/'):[]
+const target=app&&sites[app].tools.find(t=>t[0]===key)
+content+=`<div class="by">${portrait} By ${person}</div>`+parts.map(([a,b])=>(a?`<h2>${a}</h2>`:'')+`<p>${b}</p>`).join('')+(target?`<a class="btn primary" href="https://${app}.shreedesk.in/${key}/">Open ${target[1]} ${icon('ArrowUpRight')}</a>`:'')
 }else if(detail){
 scripts.push('logic.js')
 if(slug==='pdf')scripts.push('vendor/pdf-lib.min.js')
