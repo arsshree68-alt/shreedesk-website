@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://photo-signature-resizer.shreedesk.in/sitemap.xml

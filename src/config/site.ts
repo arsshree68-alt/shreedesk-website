@@ -4,7 +4,7 @@ export const site = {
   language: 'en',
   tagline: ['Documents', 'Data', 'Decisions'],
   description:
-    'Edit documents, work with PDFs, clean data and play quick games. Explore 23 browser tools and games in one place.',
+    'Edit documents, work with PDFs, clean data and play quick games. Explore 24 browser tools and games in one place.',
   email: 'shreedesk.ars@gmail.com',
   emailConfirmed: true,
   socials: [] as { label: string; url: string }[],

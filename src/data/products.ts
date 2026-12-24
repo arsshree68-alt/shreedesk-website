@@ -13,7 +13,7 @@ export const products: Product[] = [
     "uses": [
       "Document editor",
       "CSV spreadsheet editor",
-      "Word and character counter",
+      "Word and character counter: शब्द गिनें",
       "Task list"
     ],
     "tools": [
@@ -29,7 +29,7 @@ export const products: Product[] = [
       },
       {
         "slug": "word-counter",
-        "title": "Word and character counter",
+        "title": "Word and character counter: शब्द गिनें",
         "desc": "Count words, characters, lines and estimated reading time as you type."
       },
       {
@@ -234,21 +234,27 @@ export const products: Product[] = [
     "description": "Generate QR codes, resize images and convert units.",
     "overview": "Create QR codes, resize images, format JSON, check contrast or convert units. Try each utility without an account.",
     "uses": [
-      "QR code generator",
-      "Image resizer",
+      "QR code generator: QR कोड बनाएँ",
+      "Photo & Signature Resizer in KB (फोटो और साइन साइज)",
+      "Image resizer: pixel में साइज बदलें",
       "JSON formatter and validator",
       "Colour contrast checker",
-      "Unit converter"
+      "Unit converter: इकाई बदलें"
     ],
     "tools": [
       {
         "slug": "qr-code-generator",
-        "title": "QR code generator",
+        "title": "QR code generator: QR कोड बनाएँ",
         "desc": "Make a downloadable QR code for a link or plain text."
       },
       {
+        "slug": "photo-signature-resizer",
+        "title": "Photo & Signature Resizer in KB (फोटो और साइन साइज)",
+        "desc": "Resize a photo or signature to the pixel size and KB limit your form asks for. फोटो या हस्ताक्षर को 20 KB, 50 KB से कम करें।"
+      },
+      {
         "slug": "image-resizer",
-        "title": "Image resizer",
+        "title": "Image resizer: pixel में साइज बदलें",
         "desc": "Resize a JPEG, PNG or WebP image and export a new copy."
       },
       {
@@ -263,7 +269,7 @@ export const products: Product[] = [
       },
       {
         "slug": "unit-converter",
-        "title": "Unit converter",
+        "title": "Unit converter: इकाई बदलें",
         "desc": "Convert length, mass, area, temperature and digital storage units."
       }
     ]

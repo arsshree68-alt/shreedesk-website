@@ -822,3 +822,6 @@ footer a:not(.brand):hover,
 .devphoto{width:105px;height:116px;border-radius:18px;object-fit:cover;object-position:center 30%;margin-bottom:8px}
 .text-link{overflow-wrap:anywhere}
 @media(max-width:550px){.devbox{padding:20px}.logocrop{width:32px;height:32px}.brand .logocrop img{width:44px;height:44px}}
+
+.quick{display:flex;flex-wrap:wrap;gap:12px;padding-top:32px;padding-bottom:8px}
+.quick h2{flex-basis:100%;margin:0}
