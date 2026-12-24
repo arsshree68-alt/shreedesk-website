@@ -30,3 +30,12 @@ $('finder').onclick=e=>{if(e.target===$('finder'))$('finder').close()}
 setupFilter($('lookup'),$('found'),$('found-count'))
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}})
 }
+
+// share button on every tool and article
+const heading=document.querySelector('article h1')
+if(heading&&(navigator.share||navigator.clipboard)){
+const share=button(navigator.share?'Share this page':'Copy page link',async()=>{const url=document.querySelector('link[rel=canonical]')?.href||location.href
+try{if(navigator.share)await navigator.share({title:document.title,url});else{await navigator.clipboard.writeText(url);share.textContent='Link copied'}}catch{}})
+share.className='btn'
+heading.parentElement.append(share)
+}

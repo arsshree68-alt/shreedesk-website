@@ -186,6 +186,7 @@ export const products: Product[] = [
       "The AI dilemma: a helpful assistant, or a habit we cannot drop?",
       "If the app is free, what are you paying with?",
       "Instant answers, slower understanding",
+      "How to resize a photo and signature for an online form",
       "How to combine scanned pages into one PDF",
       "Why a smaller PDF can become harder to read",
       "How to keep leading zeros in CSV data",
@@ -213,6 +214,11 @@ export const products: Product[] = [
         "slug": "slow-down",
         "title": "Instant answers, slower understanding",
         "desc": "Search gives us answers in seconds. Understanding still takes as long as it always did."
+      },
+      {
+        "slug": "photo-signature-size",
+        "title": "How to resize a photo and signature for an online form",
+        "desc": "Match the pixel size and KB limit your form asks for, without uploading your picture anywhere."
       },
       {
         "slug": "combine-scans",
