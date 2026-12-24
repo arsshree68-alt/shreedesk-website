@@ -35,7 +35,7 @@ assert.equal(html.match(/<h1>/g).length,1)
 JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
 for(const [,path] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
 const u=new URL(path,url)
-if(u.protocol==='mailto:'||u.hostname==='shreedesk.in')continue
+if(u.protocol==='mailto:'||u.hostname==='shreedesk.in'||u.hostname==='www.instagram.com')continue
 const folder=u.hostname.split('.')[0]
 const target=(folder===key?root:'output/'+folder+'/')+u.pathname.slice(1)+(u.pathname.endsWith('/')?'index.html':'')
 assert(fs.existsSync(target),file+' -> '+target);links++

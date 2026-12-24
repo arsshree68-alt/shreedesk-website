@@ -7,7 +7,7 @@ export const site = {
     'Edit documents, work with PDFs, clean data and play quick games. Explore 24 browser tools and games in one place.',
   email: 'shreedesk.ars@gmail.com',
   emailConfirmed: true,
-  socials: [] as { label: string; url: string }[],
+  socials: [{ label: 'Instagram @shree_desk', url: 'https://www.instagram.com/shree_desk/' }] as { label: string; url: string }[],
   features: { newsletter: true, latestUpdates: true, searchShortcut: true },
 }
 export const navigation = [

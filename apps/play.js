@@ -12,7 +12,7 @@ const b=button('?',()=>{if(busy||first===b)return
 b.textContent=symbol;b.className='turned';b.setAttribute('aria-label','Tile '+(i+1)+' '+symbol)
 if(!first){first=b;return}
 moves++
-if(first.textContent===symbol){pairs++;first.disabled=b.disabled=true;first.className=b.className='matched';first=null;if(pairs===8)statusText(`All pairs found in ${moves} moves!`)}
+if(first.textContent===symbol){pairs++;first.disabled=b.disabled=true;first.className=b.className='matched';first=null;if(pairs===8)statusText(`All pairs found in ${moves} moves! Best: ${best(moves)} moves.`)}
 else{busy=true;hold=setTimeout(()=>{for(const tile of [first,b]){tile.textContent='?';tile.className='';tile.setAttribute('aria-label','Tile '+tile.dataset.pos)}first=null;busy=false},850)}
 score()});b.dataset.pos=i+1;b.setAttribute('aria-label','Tile '+(i+1));board.append(b)})}
 $('new').onclick=start;start()
@@ -48,6 +48,9 @@ pad.onclick=()=>{
 if(state==='done'){$('new').click();return}
 if(state==='start'){statusText('');state='waiting';pad.textContent='Wait for green…';pad.className='pad wait';timer=setTimeout(()=>{state='go';pad.textContent='Tap now!';pad.className='pad go';t=performance.now()},1400+Math.random()*3400)}
 else if(state==='waiting'){reset();statusText('Too early. Try the same round again.',true)}
-else{const ms=Math.round(performance.now()-t);times.push(ms);$('times').textContent=times.map(x=>x+' ms').join(' · ');reset();if(times.length===5){state='done';pad.textContent='Play again';statusText(`Average ${Math.round(times.reduce((a,b)=>a+b)/5)} ms · Best ${Math.min(...times)} ms`)}}
+else{const ms=Math.round(performance.now()-t);times.push(ms);$('times').textContent=times.map(x=>x+' ms').join(' · ');reset();if(times.length===5){state='done';pad.textContent='Play again';statusText(`Average ${Math.round(times.reduce((a,b)=>a+b)/5)} ms · Fastest ${Math.min(...times)} ms · Your best average ${best(Math.round(times.reduce((a,b)=>a+b)/5))} ms`)}}
 }
 }
+
+function best(value){const key='shreedesk-best-'+tool;let old=null;try{old=Number(localStorage.getItem(key))||null}catch{}
+const top=old===null||value<old?value:old;try{localStorage.setItem(key,top)}catch{}return top}

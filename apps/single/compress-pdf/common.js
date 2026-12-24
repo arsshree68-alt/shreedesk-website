@@ -39,3 +39,13 @@ try{if(navigator.share)await navigator.share({title:document.title,url});else{aw
 share.className='btn'
 heading.parentElement.append(share)
 }
+
+// paste a copied image or screenshot into image tools
+document.addEventListener('paste',e=>{const input=workspace?.querySelector('input[type=file][accept*="image/"]'),file=e.clipboardData?.files[0]
+if(!input||!file||!input.accept.includes(file.type))return
+const data=new DataTransfer();data.items.add(file);input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))})
+// drop a CSV file straight onto the data box
+workspace?.addEventListener('dragover',e=>{if(e.target.id==='raw')e.preventDefault()})
+workspace?.addEventListener('drop',async e=>{const file=e.dataTransfer.files[0];if(e.target.id!=='raw'||!file)return;e.preventDefault()
+if(file.size>3000000||!/\.csv$/i.test(file.name)){statusText('Drop a CSV file smaller than 3 MB.',true);return}
+e.target.value=await file.text();e.target.dispatchEvent(new Event('input',{bubbles:true}))})

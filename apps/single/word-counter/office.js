@@ -4,7 +4,12 @@ setup(`<label>Document title<input id="title" placeholder="Untitled document" ma
 <div id="writing" contenteditable="true" role="textbox" aria-label="Document text" aria-multiline="true" data-empty="Start writing here…"></div><p id="counter"></p><div class="buttons"><button class="primary" id="print">Print / Save PDF</button><button id="txt">Download TXT</button><label class="btn">Open TXT<input type="file" class="sr" id="open" accept=".txt,.md,text/plain"></label></div><p class="note">Download before leaving. Text files keep words and line breaks. Print keeps formatting.</p>`)
 const editor=$('writing')
 const update=()=>{$('counter').textContent=(editor.innerText.trim().match(/\S+/g)||[]).length+' words'}
-editor.oninput=update
+const draft='shreedesk-draft'
+try{const d=JSON.parse(localStorage.getItem(draft)||'null');if(d){$('title').value=d.t;editor.innerHTML=d.h;update()}}catch{}
+const keep=()=>{try{localStorage.setItem(draft,JSON.stringify({t:$('title').value,h:editor.innerHTML}))}catch{}}
+editor.oninput=()=>{update();keep()}
+$('title').oninput=keep
+addEventListener('pagehide',keep)
 editor.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
 editor.ondrop=e=>e.preventDefault()
 for(const id of ['bold','italic','underline','bullet','undo']){
