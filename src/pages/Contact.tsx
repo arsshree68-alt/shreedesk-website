@@ -56,6 +56,7 @@ export function Contact() {
           <Mail size={20} />
           {site.email}
         </a>
+        <p><a className="text-link" href="https://www.instagram.com/shree_desk/" target="_blank" rel="noopener noreferrer">Follow ShreeDesk on Instagram: @shree_desk</a></p>
         {!site.emailConfirmed && (
           <p className="notice">This is a placeholder address. Delivery is unconfirmed.</p>
         )}

@@ -49,3 +49,13 @@ workspace?.addEventListener('dragover',e=>{if(e.target.id==='raw')e.preventDefau
 workspace?.addEventListener('drop',async e=>{const file=e.dataTransfer.files[0];if(e.target.id!=='raw'||!file)return;e.preventDefault()
 if(file.size>3000000||!/\.csv$/i.test(file.name)){statusText('Drop a CSV file smaller than 3 MB.',true);return}
 e.target.value=await file.text();e.target.dispatchEvent(new Event('input',{bubbles:true}))})
+
+// drop an image or CSV anywhere on a tool to open it
+const picker=()=>$('drop')?null:workspace?.querySelector('input[type=file]')
+workspace?.addEventListener('dragover',e=>{if(picker()&&e.dataTransfer.types.includes('Files'))e.preventDefault()})
+workspace?.addEventListener('drop',e=>{const input=picker(),files=[...e.dataTransfer.files]
+if(!input||!files.length||e.defaultPrevented&&e.target.id==='raw')return
+e.preventDefault()
+const ok=files.filter(f=>!input.accept||input.accept.split(',').some(a=>a.startsWith('.')?f.name.toLowerCase().endsWith(a):f.type===a))
+if(!ok.length){statusText('This file type is not supported here.',true);return}
+const data=new DataTransfer();(input.multiple?ok:ok.slice(0,1)).forEach(f=>data.items.add(f));input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))})
