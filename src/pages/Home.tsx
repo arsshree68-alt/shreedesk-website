@@ -8,11 +8,11 @@ export function Home() {
     <>
       <Hero />
       <nav className="wrap quick" aria-label="Popular tools">
-        <h2>आज क्या करना है?</h2>
-        <a className="button secondary" href="https://labs.shreedesk.in/photo-signature-resizer/">फोटो / साइन का KB घटाएँ</a>
-        <a className="button secondary" href="https://pdf.shreedesk.in">PDF जोड़ें या compress करें</a>
-        <a className="button secondary" href="https://data.shreedesk.in/csv-cleaner/">CSV साफ करें</a>
-        <a className="button secondary" href="https://office.shreedesk.in/word-counter/">शब्द गिनें</a>
+        <h2>Popular tools</h2>
+        <a className="button secondary" href="https://labs.shreedesk.in/photo-signature-resizer/">Resize photo or signature</a>
+        <a className="button secondary" href="https://pdf.shreedesk.in">Merge or compress PDF</a>
+        <a className="button secondary" href="https://data.shreedesk.in/csv-cleaner/">Clean a CSV file</a>
+        <a className="button secondary" href="https://office.shreedesk.in/word-counter/">Count words</a>
       </nav>
       <section className="wrap band product-section" id="products" tabIndex={-1}>
         <SectionTitle link="/products" label="View all products">

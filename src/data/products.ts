@@ -13,7 +13,7 @@ export const products: Product[] = [
     "uses": [
       "Document editor",
       "CSV spreadsheet editor",
-      "Word and character counter: शब्द गिनें",
+      "Word and character counter",
       "Task list"
     ],
     "tools": [
@@ -29,7 +29,7 @@ export const products: Product[] = [
       },
       {
         "slug": "word-counter",
-        "title": "Word and character counter: शब्द गिनें",
+        "title": "Word and character counter",
         "desc": "Count words, characters, lines and estimated reading time as you type."
       },
       {
@@ -234,27 +234,27 @@ export const products: Product[] = [
     "description": "Generate QR codes, resize images and convert units.",
     "overview": "Create QR codes, resize images, format JSON, check contrast or convert units. Try each utility without an account.",
     "uses": [
-      "QR code generator: QR कोड बनाएँ",
-      "Photo & Signature Resizer in KB (फोटो और साइन साइज)",
-      "Image resizer: pixel में साइज बदलें",
+      "QR code generator",
+      "Photo & Signature Resizer in KB",
+      "Image resizer",
       "JSON formatter and validator",
       "Colour contrast checker",
-      "Unit converter: इकाई बदलें"
+      "Unit converter"
     ],
     "tools": [
       {
         "slug": "qr-code-generator",
-        "title": "QR code generator: QR कोड बनाएँ",
+        "title": "QR code generator",
         "desc": "Make a downloadable QR code for a link or plain text."
       },
       {
         "slug": "photo-signature-resizer",
-        "title": "Photo & Signature Resizer in KB (फोटो और साइन साइज)",
-        "desc": "Resize a photo or signature to the pixel size and KB limit your form asks for. फोटो या हस्ताक्षर को 20 KB, 50 KB से कम करें।"
+        "title": "Photo & Signature Resizer in KB",
+        "desc": "Resize a photo or signature to the pixel size and KB limit your form asks for."
       },
       {
         "slug": "image-resizer",
-        "title": "Image resizer: pixel में साइज बदलें",
+        "title": "Image resizer",
         "desc": "Resize a JPEG, PNG or WebP image and export a new copy."
       },
       {
@@ -269,7 +269,7 @@ export const products: Product[] = [
       },
       {
         "slug": "unit-converter",
-        "title": "Unit converter: इकाई बदलें",
+        "title": "Unit converter",
         "desc": "Convert length, mass, area, temperature and digital storage units."
       }
     ]

@@ -14,7 +14,7 @@ $('output').replaceChildren(c,button('Download QR code as PNG',guard(async()=>do
 })
 }
 if(tool==='image-resizer'){
-setup(`<label>Choose a photo or graphic<input type="file" id="image" accept="image/png,image/jpeg,image/webp"></label><p id="original"></p><div class="pair"><label>Width (px)<input id="width" type="number" min="1" max="8192"></label><label>Height (px)<input id="height" type="number" min="1" max="8192"></label></div><div class="checks"><label><input id="lock" type="checkbox" checked>Keep proportions</label></div><div class="pair"><label>Output<select id="format"><option>PNG</option><option>JPEG</option><option>WebP</option></select></label><label id="qualityLabel" hidden>Quality (%)<input type="number" id="quality" value="90" min="1" max="100"></label></div><div class="buttons"><button id="run" class="primary">Resize image</button></div><div id="output"></div>`)
+setup(`<label>Choose a photo or graphic<input type="file" id="image" accept="image/png,image/jpeg,image/webp"></label><p id="original"></p><label><input type="checkbox" id="fit"> Keep the whole image (white borders, no cropping)</label><div class="pair"><label>Width (px)<input id="width" type="number" min="1" max="8192"></label><label>Height (px)<input id="height" type="number" min="1" max="8192"></label></div><div class="checks"><label><input id="lock" type="checkbox" checked>Keep proportions</label></div><div class="pair"><label>Output<select id="format"><option>PNG</option><option>JPEG</option><option>WebP</option></select></label><label id="qualityLabel" hidden>Quality (%)<input type="number" id="quality" value="90" min="1" max="100"></label></div><div class="buttons"><button id="run" class="primary">Resize image</button></div><div id="output"></div>`)
 let image,job=0
 workspace.addEventListener('input',()=>$('output').replaceChildren())
 $('image').onchange=guard(async e=>{const id=++job;image=null;$('original').textContent='';const f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Choose JPEG, PNG or WebP.');const next=await imageFrom(f);if(id!==job)return;image=next;$('width').value=image.naturalWidth;$('height').value=image.naturalHeight;$('original').textContent=`Original: ${image.naturalWidth} × ${image.naturalHeight} · ${formatSize(f.size)}`})
@@ -33,23 +33,23 @@ const blob=await canvasBlob(c,'image/'+type,quality/100)
 $('output').replaceChildren(c,button(`Download ${w} × ${h} · ${formatSize(blob.size)}`,()=>download(blob,'resized.'+blob.type.split('/')[1])))})
 }
 if(tool==='photo-signature-resizer'){
-setup(`<label>Photo या signature चुनें<input type="file" id="pic" accept="image/png,image/jpeg,image/webp"></label><div class="buttons"><button data-p="200,230,50">Photo · 50 KB</button><button data-p="140,60,20">Signature · 20 KB</button></div><div class="pair"><label>Width (px)<input id="pw" type="number" min="20" max="4000" value="200"></label><label>Height (px)<input id="ph" type="number" min="20" max="4000" value="230"></label></div><label>Maximum size (KB)<input id="kb" type="number" min="5" max="2000" value="50"></label><p>ऊपर के बटन सिर्फ उदाहरण हैं। अपने फॉर्म का साइज जरूर मिलाएँ।</p><div class="buttons"><button id="run" class="primary">Resize करें</button></div><div id="output"></div>`)
+setup(`<label>Choose a photo or signature<input type="file" id="pic" accept="image/png,image/jpeg,image/webp"></label><div class="buttons"><button data-p="200,230,50">Photo · 50 KB</button><button data-p="140,60,20">Signature · 20 KB</button></div><label><input type="checkbox" id="fit"> Keep the whole image (white borders, no cropping)</label><div class="pair"><label>Width (px)<input id="pw" type="number" min="20" max="4000" value="200"></label><label>Height (px)<input id="ph" type="number" min="20" max="4000" value="230"></label></div><label>Maximum size (KB)<input id="kb" type="number" min="5" max="2000" value="50"></label><p>The preset buttons are examples only. Check the size your form asks for.</p><div class="buttons"><button id="run" class="primary">Resize</button></div><div id="output"></div>`)
 let pic,job=0
 const clear=()=>$('output').replaceChildren()
 workspace.addEventListener('input',clear)
-for(const b of workspace.querySelectorAll('[data-p]'))b.onclick=()=>{[$('pw').value,$('ph').value,$('kb').value]=b.dataset.p.split(',');clear()}
-$('pic').onchange=guard(async e=>{const id=++job;pic=null;const f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('JPEG, PNG या WebP चुनें।');const next=await imageFrom(f);if(id===job)pic=next})
+for(const b of workspace.querySelectorAll('[data-p]'))b.onclick=()=>{[$('pw').value,$('ph').value,$('kb').value]=b.dataset.p.split(',');$('fit').checked=b.textContent.startsWith('Signature');clear()}
+$('pic').onchange=guard(async e=>{const id=++job;pic=null;const f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Choose a JPEG, PNG or WebP image.');const next=await imageFrom(f);if(id===job)pic=next})
 $('run').onclick=guard(async()=>{
-if(!pic)throw Error('पहले फोटो चुनें।')
+if(!pic)throw Error('Choose an image first.')
 const w=+$('pw').value,h=+$('ph').value,kb=+$('kb').value
-if(![w,h].every(n=>Number.isInteger(n)&&n>=20&&n<=4000)||!(kb>=5&&kb<=2000))throw Error('Width/height 20–4000 px और size 5–2000 KB रखें।')
+if(![w,h].every(n=>Number.isInteger(n)&&n>=20&&n<=4000)||!(kb>=5&&kb<=2000))throw Error('Use 20–4000 px for width and height, and 5–2000 KB for size.')
 const c=el('canvas','');c.width=w;c.height=h;c.className='preview'
 const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.imageSmoothingQuality='high'
-const k=Math.max(w/pic.naturalWidth,h/pic.naturalHeight),sw=w/k,sh=h/k
-ctx.drawImage(pic,(pic.naturalWidth-sw)/2,(pic.naturalHeight-sh)/2,sw,sh,0,0,w,h)
+const k=($('fit').checked?Math.min:Math.max)(w/pic.naturalWidth,h/pic.naturalHeight),dw=pic.naturalWidth*k,dh=pic.naturalHeight*k
+ctx.drawImage(pic,(w-dw)/2,(h-dh)/2,dw,dh)
 let lo=5,hi=95,best
 while(lo<=hi){const q=(lo+hi)>>1,b=await canvasBlob(c,'image/jpeg',q/100);if(b.size<=kb*1024){best=b;lo=q+1}else hi=q-1}
-if(!best)throw Error('इस pixel size पर इतनी छोटी फाइल नहीं बन सकती। Width/height घटाएँ या KB बढ़ाएँ।')
+if(!best)throw Error('A file this small is not possible at these dimensions. Reduce width and height or raise the KB limit.')
 $('output').replaceChildren(c,button(`Download JPG · ${w} × ${h} · ${(best.size/1024).toFixed(1)} KB`,()=>download(best,'resized-'+w+'x'+h+'.jpg')))})
 }
 if(tool==='json-formatter'){
