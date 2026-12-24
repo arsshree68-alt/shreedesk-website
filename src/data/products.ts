@@ -266,7 +266,7 @@ export const products: Product[] = [
     "uses": [
       "QR code generator",
       "Photo & Signature Resizer in KB",
-      "Video Toolkit: Trim, Crop to 9:16, Compress, Extract Audio",
+      "Video Editor",
       "Image resizer",
       "JSON formatter and validator",
       "Colour contrast checker",
@@ -285,8 +285,8 @@ export const products: Product[] = [
       },
       {
         "slug": "video-toolkit",
-        "title": "Video Toolkit: Trim, Crop to 9:16, Compress, Extract Audio",
-        "desc": "Trim your own video, crop it for Reels and Shorts, reduce its size or save the audio."
+        "title": "Video Editor",
+        "desc": "Make your video smaller, cut a part, make it vertical or save its audio."
       },
       {
         "slug": "image-resizer",
