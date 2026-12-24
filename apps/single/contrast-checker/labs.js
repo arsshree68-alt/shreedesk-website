@@ -52,6 +52,39 @@ while(lo<=hi){const q=(lo+hi)>>1,b=await canvasBlob(c,'image/jpeg',q/100);if(b.s
 if(!best)throw Error('A file this small is not possible at these dimensions. Reduce width and height or raise the KB limit.')
 $('output').replaceChildren(c,button(`Download JPG · ${w} × ${h} · ${(best.size/1024).toFixed(1)} KB`,()=>download(best,'resized-'+w+'x'+h+'.jpg')))})
 }
+if(tool==='video-toolkit'){
+setup(`<label>Choose a video<input type="file" id="vid" accept="video/mp4,video/webm,video/quicktime"></label><video id="pv" controls playsinline class="preview"></video><div class="pair"><label>Start (seconds)<input id="from" type="number" min="0" step="0.1" value="0"></label><label>End (seconds)<input id="to" type="number" min="0" step="0.1"></label></div><div class="pair"><label>Shape<select id="shape"><option value="0">Original</option><option value="0.5625">9:16 Reels / Shorts</option><option value="1">1:1 Square</option></select></label><label>Quality<select id="q"><option value="1080">High</option><option value="720" selected>Medium</option><option value="480">Small file</option></select></label></div><div class="buttons"><button id="run" class="primary">Export video</button><button id="audio">Extract audio (WAV)</button></div><div id="output"></div>`)
+const v=$('pv');let file,busy=false,ctx,dest
+const range=()=>{const a=+$('from').value,b=+$('to').value;if(!file||!Number.isFinite(v.duration))throw Error('Choose a video first.');if(!(a>=0&&b>a&&b<=v.duration+0.1))throw Error('Check the start and end times.');if(b-a>300)throw Error('Export at most 5 minutes at a time.');return [a,b]}
+$('vid').onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>200e6)throw Error('Choose a video under 200 MB.');file=f;$('output').replaceChildren();v.src=URL.createObjectURL(f)
+v.onloadedmetadata=()=>{$('to').value=Math.floor(Math.min(v.duration,300)*10)/10||''};v.onerror=()=>statusText('This browser cannot open that video.',true)})
+$('audio').onclick=guard(async()=>{const [a,b]=range(),ac=new AudioContext()
+let buf;try{buf=await ac.decodeAudioData(await file.arrayBuffer())}catch{throw Error('No readable audio found in this video.')}finally{ac.close()}
+const r=buf.sampleRate,c=Math.min(buf.numberOfChannels,2),s=Math.floor(a*r),n=Math.min(buf.length,Math.floor(b*r))-s,d=new DataView(new ArrayBuffer(44+n*c*2)),w=(o,t)=>[...t].forEach((x,i)=>d.setUint8(o+i,x.charCodeAt(0)))
+w(0,'RIFF');d.setUint32(4,36+n*c*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,c,true);d.setUint32(24,r,true);d.setUint32(28,r*c*2,true);d.setUint16(32,c*2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*c*2,true)
+for(let ch=0;ch<c;ch++){const x=buf.getChannelData(ch);for(let i=0;i<n;i++)d.setInt16(44+(i*c+ch)*2,Math.max(-1,Math.min(1,x[s+i]))*32767,true)}
+$('output').replaceChildren(button('Download WAV audio',()=>download(new Blob([d],{type:'audio/wav'}),'audio.wav')))})
+$('run').onclick=guard(async()=>{if(busy)return;const [a,b]=range()
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw Error('This browser cannot export video. Try a recent Chrome or Edge.')
+busy=true;try{
+if(!ctx){ctx=new AudioContext();dest=ctx.createMediaStreamDestination();ctx.createMediaElementSource(v).connect(dest)}
+await ctx.resume()
+const vw=v.videoWidth,vh=v.videoHeight,ratio=+$('shape').value||vw/vh
+let sw=vw,sh=vw/ratio;if(sh>vh){sh=vh;sw=vh*ratio}
+const k=Math.min(1,+$('q').value/Math.min(sw,sh)),c=el('canvas','');c.width=Math.round(sw*k/2)*2;c.height=Math.round(sh*k/2)*2
+const g=c.getContext('2d'),paint=()=>g.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height)
+if(Math.abs(v.currentTime-a)>0.01){v.currentTime=a;await new Promise(r=>v.onseeked=r)}
+paint();const stream=c.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))
+const type=['video/mp4;codecs=avc1,mp4a','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:{1080:8e6,720:4e6,480:15e5}[$('q').value]}),parts=[]
+rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(r=>rec.onstop=r)
+statusText('Exporting. Keep this tab open.');rec.start();await v.play()
+await new Promise(r=>{const tick=()=>{paint();v.currentTime>=b||v.ended||v.paused?r():requestAnimationFrame(tick)};tick()})
+v.pause();rec.stop();await done
+const out=new Blob(parts,{type:type.split(';')[0]}),ext=type.includes('mp4')?'mp4':'webm';statusText('Done.')
+$('output').replaceChildren(button(`Download ${ext.toUpperCase()} · ${(out.size/1048576).toFixed(1)} MB`,()=>download(out,'video.'+ext)))
+}finally{busy=false}})
+}
 if(tool==='json-formatter'){
 setup(`<label>JSON<textarea rows="10" spellcheck="false" id="raw" placeholder='{"city":"Patna","total":14}'></textarea></label><div class="buttons"><button class="primary" id="format">Format</button><button id="mini">Minify</button><button id="check">Validate</button><button id="save">Download JSON</button><button id="copy">Copy</button></div>`)
 for(const id of ['format','mini','check','save'])$(id).onclick=guard(()=>{const value=JSON.parse($('raw').value);if(id==='save')download($('raw').value,'data.json','application/json');if(id==='format'||id==='mini')$('raw').value=JSON.stringify(value,null,id==='format'?2:0);statusText('Valid JSON.')})

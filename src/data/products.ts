@@ -266,6 +266,7 @@ export const products: Product[] = [
     "uses": [
       "QR code generator",
       "Photo & Signature Resizer in KB",
+      "Video Toolkit: Trim, Crop to 9:16, Compress, Extract Audio",
       "Image resizer",
       "JSON formatter and validator",
       "Colour contrast checker",
@@ -281,6 +282,11 @@ export const products: Product[] = [
         "slug": "photo-signature-resizer",
         "title": "Photo & Signature Resizer in KB",
         "desc": "Resize a photo or signature to the pixel size and KB limit your form asks for."
+      },
+      {
+        "slug": "video-toolkit",
+        "title": "Video Toolkit: Trim, Crop to 9:16, Compress, Extract Audio",
+        "desc": "Trim your own video, crop it for Reels and Shorts, reduce its size or save the audio."
       },
       {
         "slug": "image-resizer",

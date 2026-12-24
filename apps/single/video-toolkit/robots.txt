@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://video-toolkit.shreedesk.in/sitemap.xml
