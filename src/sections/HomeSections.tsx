@@ -157,14 +157,14 @@ const launcherTabs = [
     label: 'Play',
     tools: [
       {
+        title: 'Typing Test Studio',
+        meta: 'EN · हिन्दी · SSC · CPCT · RRB',
+        href: '/apps/play/typing-test/',
+      },
+      {
         title: '2048 Slide',
         meta: 'Undo & Endless',
         href: '/apps/play/2048/',
-      },
-      {
-        title: 'Typing speed sprint',
-        meta: 'Live WPM & Accuracy',
-        href: '/apps/play/typing-sprint/',
       },
       {
         title: 'Memory match',

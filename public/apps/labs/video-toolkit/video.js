@@ -18,7 +18,7 @@ if (tool === 'video-toolkit') {
   }
   const fmtTime = s => {
     s = Number(s)
-    if (!Number.isFinite(s) || s < 0) return '0:00'
+    if (!Number.isFinite(s) || s < 0) return '0:00.0'
     const m = Math.floor(s / 60), r = (s - m * 60).toFixed(1).padStart(4, '0')
     return m + ':' + r
   }
@@ -42,179 +42,264 @@ if (tool === 'video-toolkit') {
   setup(`<label id="dropVid" class="drop-pro">
 <input type="file" class="sr" id="vid" accept="video/mp4,video/webm,video/quicktime">
 <span class="drop-ico" aria-hidden="true">${DROP_SVG}</span>
-<strong>Drop a video here to edit</strong>
-<span class="drop-sub">MP4, WebM or MOV up to 250 MB · Waveform trim, cut middle, Reels/YouTube resize, Auto-Captions, WAV audio, looks &amp; watermark</span>
+<strong>Drop a video here to open the Editor Studio</strong>
+<span class="drop-sub">MP4, WebM or MOV up to 250 MB · Waveform trim, cut middle, Reels/YouTube resize, offline Auto-Captions, WAV audio, looks &amp; watermark · Zero watermark export</span>
 <span class="drop-cta">Choose Video</span>
 </label>
 
-<div id="vidWrap" hidden>
-<div class="vid-stage"><canvas id="pvCanvas" aria-label="Live video editor preview"></canvas></div>
-<video id="pv" playsinline hidden></video>
+<div id="vidWrap" class="vid-studio" hidden>
+  <video id="pv" playsinline hidden></video>
 
-<div class="vid-bar">
-<button type="button" id="playBtn" class="primary">▶ Play</button>
-<button type="button" id="loopClipBtn">↻ Preview Edit</button>
-<button type="button" id="extractWavBtn">🎵 Extract Audio (WAV)</button>
-<button type="button" id="snapBtn">📷 Snapshot JPG</button>
-<button type="button" id="snapPngBtn">🖼 Snapshot PNG</button>
-<button type="button" id="exportBtn" class="primary">Export Video</button>
-<button type="button" id="cancelBtn" hidden>Cancel</button>
-<button type="button" id="changeVidBtn">Change Video</button>
-<span class="pill-stat" id="vidMeta">—</span>
-</div>
+  <!-- 1. Compact Top Studio Bar -->
+  <div class="vid-topbar">
+    <div class="vid-topbar-left">
+      <span class="vid-file-pill" id="vidMeta" title="Loaded video info">—</span>
+      <span class="vid-est" id="estSize">Est. —</span>
+    </div>
+    <div class="vid-topbar-center">
+      <div class="presets vid-presets-mini" id="vPresets" role="group" aria-label="Quick presets">
+        <button type="button" data-vp="reels" title="Reels / Shorts 9:16 1080p">9:16 Reels</button>
+        <button type="button" data-vp="yt" title="YouTube 16:9 1080p">16:9 YT</button>
+        <button type="button" data-vp="square" title="Instagram Square 1:1 720p">1:1</button>
+        <button type="button" data-vp="wa" title="WhatsApp Small 480p 24fps">480p</button>
+      </div>
+    </div>
+    <div class="vid-topbar-right">
+      <button type="button" id="snapBtn" title="Save current frame as JPG">Snapshot JPG</button>
+      <button type="button" id="extractWavBtn" title="Extract cut-aware 16-bit WAV audio">Extract WAV</button>
+      <button type="button" id="exportBtn" class="primary">Export Video</button>
+      <button type="button" id="changeVidBtn">Change Video</button>
+    </div>
+  </div>
 
-<div id="progBox" hidden><div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div><p class="note" id="progTxt" style="margin:0">Preparing export…</p></div>
-<div id="output"></div>
+  <!-- 2. Middle Docked Split Workspace -->
+  <div class="vid-workspace">
+    <!-- Left / Center Monitor Stage -->
+    <div class="vid-monitor-col">
+      <div class="vid-stage">
+        <canvas id="pvCanvas" aria-label="Live video editor preview"></canvas>
+        <div id="progBox" class="vid-prog-overlay" hidden>
+          <div class="vid-prog-top">
+            <p id="progTxt">Preparing export…</p>
+            <button type="button" id="cancelBtn" hidden>Cancel</button>
+          </div>
+          <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+      </div>
 
-<div class="subcard">
-<h3>Quick Export Presets <small id="estSize">Est. —</small></h3>
-<div class="presets" id="vPresets">
-<button type="button" data-vp="reels">Reels / Shorts (9:16 · 1080p)</button>
-<button type="button" data-vp="yt">YouTube (16:9 · 1080p)</button>
-<button type="button" data-vp="square">Instagram Square (1:1 · 720p)</button>
-<button type="button" data-vp="feed">Feed Portrait (4:5 · 1080p)</button>
-<button type="button" data-vp="wa">WhatsApp Small (480p · 24fps)</button>
-<button type="button" data-vp="wav">Audio Only (WAV)</button>
-</div>
-</div>
+      <!-- Compact Transport Strip -->
+      <div class="vid-transport">
+        <div class="vid-tr-group">
+          <button type="button" id="playBtn" class="primary" title="Play / Pause (Space)">▶ Play</button>
+          <button type="button" id="loopClipBtn" title="Loop edited range">↻ Loop Edit</button>
+          <button type="button" id="stepBackBtn" title="Step back 0.1s">-0.1s</button>
+          <button type="button" id="stepFwdBtn" title="Step forward 0.1s">+0.1s</button>
+          <span class="vid-time-readout"><b id="curTimeLbl">0:00.0</b> <span>/</span> <span id="totTimeLbl">0:00.0</span></span>
+        </div>
+        <div class="vid-tr-group">
+          <button type="button" id="mutePvBtn" aria-pressed="false" title="Mute preview audio (does not mute export)">🔊 Preview</button>
+          <button type="button" id="snapPngBtn" title="Save current frame as PNG">PNG</button>
+          <span class="vid-aspect-badge" id="aspectBadge">Orig · 720p</span>
+        </div>
+      </div>
+    </div>
 
-<div class="subcard">
-<h3>1. Timeline, Audio Waveform &amp; Cut Middle <small id="clipDur">0:00.0 selected</small></h3>
-<div class="vid-track-wrap" id="trkWrap" title="Click or drag waveform to seek">
-<canvas id="trkWave" aria-label="Interactive audio waveform timeline"></canvas>
-</div>
-<div class="vid-track-meta"><span id="curTimeLbl">0:00.0</span><span id="audioTrackLbl">Decoding audio…</span><span id="totTimeLbl">0:00.0</span></div>
-<input id="seekBar" type="range" min="0" max="100" step="0.05" value="0" aria-label="Seek video">
-<div class="vid-playhead-btns">
-<button type="button" id="setStart">Set Start</button>
-<button type="button" id="setEnd">Set End</button>
-<button type="button" id="setCutStart">Set Cut Start</button>
-<button type="button" id="setCutEnd">Set Cut End</button>
-<button type="button" id="cutMiddleBtn">Cut Middle Section</button>
-</div>
-<div class="pair">
-<label style="margin:0">Start (sec)<input id="from" type="number" min="0" step="0.1" value="0"></label>
-<label style="margin:0">End (sec)<input id="to" type="number" min="0" step="0.1" value="0"></label>
-</div>
-<div style="margin-top:10px">
-<label style="margin:0"><input type="checkbox" id="cutOn"> Remove a middle section (skip awkward pause / mistake)</label>
-<div id="cutFields" hidden class="pair" style="margin-top:8px">
-<label style="margin:0">Cut from (sec)<input id="cutA" type="number" min="0" step="0.1" value="0"></label>
-<label style="margin:0">Cut to (sec)<input id="cutB" type="number" min="0" step="0.1" value="0"></label>
-</div>
-</div>
-</div>
+    <!-- Right Docked Tabbed Inspector Panel -->
+    <aside class="vid-inspector" aria-label="Editor Inspector">
+      <div class="vid-insp-tabs" role="tablist" aria-label="Inspector tabs">
+        <button type="button" role="tab" data-vtab="format" aria-selected="true" aria-controls="pane-format">Format</button>
+        <button type="button" role="tab" data-vtab="audio" aria-selected="false" aria-controls="pane-audio">Audio</button>
+        <button type="button" role="tab" data-vtab="captions" aria-selected="false" aria-controls="pane-captions">Captions</button>
+        <button type="button" role="tab" data-vtab="overlay" aria-selected="false" aria-controls="pane-overlay">Overlay</button>
+        <button type="button" role="tab" data-vtab="color" aria-selected="false" aria-controls="pane-color">Color</button>
+      </div>
 
-<div class="subcard">
-<h3>2. Auto-Captions &amp; Burned-In Subtitles <small id="capStats">0 cues · 100% offline</small></h3>
-<div class="cap-toolbar">
-<button type="button" id="autoCapBtn" class="primary">✨ Auto-Generate Captions</button>
-<button type="button" id="addCueBtn">+ Add Cue at Playhead</button>
-<button type="button" id="dictateBtn">🎙 Dictate Cue</button>
-<label class="btn" style="margin:0"><input type="file" id="importCap" accept=".srt,.vtt,text/vtt,text/plain" hidden> Import .SRT / .VTT</label>
-<button type="button" id="dlSrtBtn">Download .SRT</button>
-<button type="button" id="dlVttBtn">Download .VTT</button>
-<button type="button" id="clrCapBtn">Clear</button>
-</div>
-<p class="cap-notice" id="capNotice">Click <strong>Auto-Generate Captions</strong> to detect speech segments directly from the video's audio waveform (with automatic starter slots on silent clips), or paste your script below to auto-align.</p>
+      <div class="vid-insp-body">
+        <!-- Tab 1: Format -->
+        <div class="vid-insp-pane" id="pane-format" role="tabpanel">
+          <h4>Quick Presets <small id="estSizeFmt">Est. —</small></h4>
+          <div class="presets vid-preset-grid" id="vPresetsPanel">
+            <button type="button" data-vp="reels">Reels / Shorts 9:16</button>
+            <button type="button" data-vp="yt">YouTube 16:9</button>
+            <button type="button" data-vp="square">Square 1:1</button>
+            <button type="button" data-vp="feed">Feed Portrait 4:5</button>
+            <button type="button" data-vp="wa">WhatsApp 480p</button>
+            <button type="button" data-vp="wav">Audio Only (WAV)</button>
+          </div>
 
-<div class="cap-align-box">
-<label style="margin:0">Transcript Auto-Aligner <small style="font-weight:400;color:var(--muted)">(paste lines or sentences to sync across speech segments / clip duration)</small>
-<textarea id="transcriptBox" rows="3" placeholder="Paste your script lines here (one caption per line or sentence)…"></textarea>
-</label>
-<div class="buttons" style="margin:8px 0 0">
-<button type="button" id="alignScriptBtn">Auto-Align Text to Speech Segments</button>
-</div>
-</div>
+          <h4>Canvas &amp; Framing</h4>
+          <div class="vid-grid-2">
+            <label>Aspect Ratio<select id="aspect"><option value="orig">Original</option><option value="9:16">9:16 Reels / Shorts</option><option value="16:9">16:9 YouTube</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Instagram Feed</option></select></label>
+            <label>Framing<select id="framing"><option value="blur">Fit + Blurred BG</option><option value="crop">Crop to Fill</option><option value="solid">Fit + Solid BG</option></select></label>
+          </div>
+          <div id="cropPanBox" hidden class="vid-grid-2">
+            <div><div class="range-lbl"><span>Pan X</span><b id="panXV">0%</b></div><input id="panX" type="range" min="-50" max="50" value="0"></div>
+            <div><div class="range-lbl"><span>Pan Y</span><b id="panYV">0%</b></div><input id="panY" type="range" min="-50" max="50" value="0"></div>
+          </div>
+          <div id="bgColBox" hidden>
+            <label class="color-inline">Background Color <input type="color" id="bgCol" value="#091529"></label>
+          </div>
 
-<div id="cueList" class="cap-list"></div>
+          <h4>Quality &amp; Playback Speed</h4>
+          <div class="vid-grid-3">
+            <label>Resolution<select id="res"><option value="1080">1080p HD</option><option value="720" selected>720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+            <label>FPS<select id="fps"><option value="30">30 fps</option><option value="24">24 fps</option><option value="15">15 fps</option></select></label>
+            <label>Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="2.5">2.5×</option></select></label>
+          </div>
+        </div>
 
-<div class="checks" style="margin:10px 0 6px">
-<label><input type="checkbox" id="capBurn" checked> Burn captions into video (preview &amp; export)</label>
-<label><input type="checkbox" id="capUpper"> UPPERCASE</label>
-</div>
-<div class="tri">
-<label>Caption Style<select id="capStyle"><option value="pill">Dark Pill</option><option value="yellow">Yellow Broadcast Outline</option><option value="minimal">Minimal Shadow</option></select></label>
-<label>Position<select id="capPos"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></label>
-<label>Font Size (px)<input id="capSize" type="number" min="18" max="72" value="34"></label>
-</div>
-</div>
+        <!-- Tab 2: Audio -->
+        <div class="vid-insp-pane" id="pane-audio" role="tabpanel" hidden>
+          <h4>Export Audio Settings</h4>
+          <label>Audio Mode<select id="audioMode"><option value="keep">Keep audio</option><option value="mute">Mute audio</option><option value="wav">Audio Only (WAV)</option></select></label>
+          <div><div class="range-lbl"><span>Volume Gain</span><b id="volV">100%</b></div><input id="vol" type="range" min="0" max="200" value="100"></div>
+          <div class="vid-grid-2">
+            <div><div class="range-lbl"><span>Fade In</span><b id="fiV">0.0s</b></div><input id="fadeIn" type="range" min="0" max="3.0" step="0.1" value="0"></div>
+            <div><div class="range-lbl"><span>Fade Out</span><b id="foV">0.0s</b></div><input id="fadeOut" type="range" min="0" max="3.0" step="0.1" value="0"></div>
+          </div>
+          <label class="color-inline" style="margin-top:2px"><input type="checkbox" id="normWav"> Peak-normalize WAV extraction</label>
 
-<div class="subcard">
-<h3>3. Format, Framing, Speed &amp; Audio</h3>
-<div class="tri">
-<label>Aspect Ratio<select id="aspect"><option value="orig">Original</option><option value="9:16">9:16 Reels / Shorts</option><option value="16:9">16:9 YouTube</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Instagram Feed</option></select></label>
-<label>Framing<select id="framing"><option value="blur">Fit + Blurred BG</option><option value="crop">Crop to Fill</option><option value="solid">Fit + Custom BG Color</option></select></label>
-<label>Resolution<select id="res"><option value="1080">1080p HD</option><option value="720" selected>720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
-</div>
-<div id="cropPanBox" hidden class="pair" style="margin-top:8px">
-<div><div class="range-lbl"><span>Crop Pan X</span><b id="panXV">0%</b></div><input id="panX" type="range" min="-50" max="50" value="0"></div>
-<div><div class="range-lbl"><span>Crop Pan Y</span><b id="panYV">0%</b></div><input id="panY" type="range" min="-50" max="50" value="0"></div>
-</div>
-<div id="bgColBox" hidden class="checks" style="margin-top:8px">
-<label class="color-inline">Background Color <input type="color" id="bgCol" value="#091529"></label>
-</div>
-<div class="tri" style="margin-top:6px">
-<label>Frame Rate<select id="fps"><option value="30">30 fps</option><option value="24">24 fps</option><option value="15">15 fps</option></select></label>
-<label>Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5× Slow</option><option value="0.75">0.75×</option><option value="1" selected>1× Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2× Fast</option><option value="2.5">2.5×</option></select></label>
-<label>Audio Mode<select id="audioMode"><option value="keep">Keep audio</option><option value="mute">Mute</option><option value="wav">Audio Only (WAV)</option></select></label>
-</div>
-<div class="tri" style="margin-top:6px">
-<div><div class="range-lbl"><span>Audio Volume</span><b id="volV">100%</b></div><input id="vol" type="range" min="0" max="200" value="100"></div>
-<div><div class="range-lbl"><span>Fade In (Video &amp; Audio)</span><b id="fiV">0.0s</b></div><input id="fadeIn" type="range" min="0" max="3.0" step="0.1" value="0"></div>
-<div><div class="range-lbl"><span>Fade Out (Video &amp; Audio)</span><b id="foV">0.0s</b></div><input id="fadeOut" type="range" min="0" max="3.0" step="0.1" value="0"></div>
-</div>
-<div class="checks" style="margin:8px 0 0">
-<label><input type="checkbox" id="normWav"> Peak-normalize WAV extraction</label>
-<button type="button" id="extractWavBtn2" style="min-height:36px">🎵 Extract &amp; Download WAV Audio</button>
-</div>
-</div>
+          <div class="vid-wav-card">
+            <div>
+              <strong>Extract &amp; Download Audio (WAV)</strong>
+              <p>Slices the exact kept samples respecting your trim range and cut-middle section into 16-bit PCM WAV.</p>
+            </div>
+            <button type="button" id="extractWavBtn2" class="primary">Extract &amp; Download Audio (WAV)</button>
+            <div id="inlineWavSlot" class="vid-inline-wav"></div>
+          </div>
+        </div>
 
-<div class="subcard">
-<h3>4. Text Watermark &amp; Logo Stamp <small>Live preview</small></h3>
-<div class="tri">
-<label>Text / Handle overlay<input id="ovText" type="text" maxlength="60" placeholder="e.g. @shree_desk"></label>
-<label>Position<select id="ovPos"><option value="br">Bottom Right</option><option value="bl">Bottom Left</option><option value="bc">Bottom Center</option><option value="tr">Top Right</option><option value="tl">Top Left</option><option value="tc">Top Center</option><option value="c">Center</option></select></label>
-<label>Text Size (px)<input id="ovSize" type="number" min="14" max="96" value="28"></label>
-</div>
-<div class="checks" style="margin:6px 0 0">
-<label class="color-inline">Text Colour <input type="color" id="ovCol" value="#ffffff"></label>
-<label><input type="checkbox" id="ovBg" checked> Dark pill backdrop</label>
-<label class="btn" style="margin:0;cursor:pointer;min-height:36px;padding:6px 12px"><input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg" hidden> + Add Logo Stamp</label>
-<button type="button" id="clrLogo" hidden style="min-height:34px;font-size:12px">Remove Logo</button>
-</div>
-<div id="logoOpts" hidden class="pair" style="margin-top:8px">
-<div><div class="range-lbl"><span>Logo Size</span><b id="lsV">14%</b></div><input id="logoSize" type="range" min="5" max="35" value="14"></div>
-<div><div class="range-lbl"><span>Logo Opacity</span><b id="loV">85%</b></div><input id="logoOp" type="range" min="15" max="100" value="85"></div>
-</div>
-</div>
+        <!-- Tab 3: Captions -->
+        <div class="vid-insp-pane" id="pane-captions" role="tabpanel" hidden>
+          <h4>Offline Auto-Captions <small id="capStats">0 cues · offline</small></h4>
+          <div class="cap-toolbar">
+            <button type="button" id="autoCapBtn" class="primary">Auto-Generate VAD</button>
+            <button type="button" id="addCueBtn">+ Add Cue</button>
+            <button type="button" id="dictateBtn">Dictate</button>
+            <label class="btn" style="margin:0"><input type="file" id="importCap" accept=".srt,.vtt,text/vtt,text/plain" hidden> Import</label>
+            <button type="button" id="dlSrtBtn">.SRT</button>
+            <button type="button" id="dlVttBtn">.VTT</button>
+            <button type="button" id="clrCapBtn">Clear</button>
+          </div>
+          <p class="cap-notice" id="capNotice">Click <strong>Auto-Generate VAD</strong> to detect speech segments from the waveform (silent clips get starter cues), or paste a script below.</p>
 
-<div class="subcard">
-<h3>5. Colour Looks, Grading &amp; Transform <small>Live preview</small></h3>
-<div class="presets" id="lookPresets" style="margin-bottom:10px">
-<button type="button" class="picked" data-look="orig">Original</button>
-<button type="button" data-look="vivid">Vivid</button>
-<button type="button" data-look="warm">Warm Cinema</button>
-<button type="button" data-look="cool">Cool Crisp</button>
-<button type="button" data-look="noir">B&amp;W Noir</button>
-<button type="button" data-look="high">High Contrast</button>
-</div>
-<div class="tri">
-<div><div class="range-lbl"><span>Brightness</span><b id="brV">100%</b></div><input id="br" type="range" min="40" max="180" value="100"></div>
-<div><div class="range-lbl"><span>Contrast</span><b id="ctV">100%</b></div><input id="ct" type="range" min="40" max="180" value="100"></div>
-<div><div class="range-lbl"><span>Saturation</span><b id="saV">100%</b></div><input id="sa" type="range" min="0" max="200" value="100"></div>
-</div>
-<div class="pair">
-<div><div class="range-lbl"><span>Warmth / Sepia</span><b id="wmV">0%</b></div><input id="wm" type="range" min="0" max="100" value="0"></div>
-<div><div class="range-lbl"><span>Vignette</span><b id="vgV">0%</b></div><input id="vg" type="range" min="0" max="80" value="0"></div>
-</div>
-<div class="checks" style="margin:6px 0 0">
-<label><input type="checkbox" id="bw"> Black &amp; White</label>
-<label><input type="checkbox" id="mir"> Mirror / Flip H</label>
-<button type="button" id="vRotBtn">↻ Rotate 90° (<span id="vRotV">0°</span>)</button>
-<button type="button" id="lookReset">Reset Look</button>
-</div>
-</div>
+          <div class="cap-align-box">
+            <label>Transcript Auto-Aligner
+              <textarea id="transcriptBox" rows="2" placeholder="Paste script lines (one caption per line or sentence)…"></textarea>
+            </label>
+            <button type="button" id="alignScriptBtn" style="margin-top:6px;min-height:30px;padding:4px 10px;font-size:12px;width:100%">Auto-Align Script to Speech Segments</button>
+          </div>
+
+          <div id="cueList" class="cap-list"></div>
+
+          <h4>Burn-In Subtitle Style</h4>
+          <div class="checks" style="margin:0;gap:10px">
+            <label class="color-inline"><input type="checkbox" id="capBurn" checked> Burn captions</label>
+            <label class="color-inline"><input type="checkbox" id="capUpper"> UPPERCASE</label>
+          </div>
+          <div class="vid-grid-3">
+            <label>Style<select id="capStyle"><option value="pill">Dark Pill</option><option value="yellow">Yellow Outline</option><option value="minimal">Minimal</option></select></label>
+            <label>Position<select id="capPos"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></label>
+            <label>Size (px)<input id="capSize" type="number" min="18" max="72" value="34"></label>
+          </div>
+        </div>
+
+        <!-- Tab 4: Overlay -->
+        <div class="vid-insp-pane" id="pane-overlay" role="tabpanel" hidden>
+          <h4>Text / Handle Watermark <small>Optional</small></h4>
+          <label>Text / Handle overlay<input id="ovText" type="text" maxlength="60" placeholder="e.g. @shree_desk"></label>
+          <div class="vid-grid-2">
+            <label>Position<select id="ovPos"><option value="br">Bottom Right</option><option value="bl">Bottom Left</option><option value="bc">Bottom Center</option><option value="tr">Top Right</option><option value="tl">Top Left</option><option value="tc">Top Center</option><option value="c">Center</option></select></label>
+            <label>Text Size (px)<input id="ovSize" type="number" min="14" max="96" value="28"></label>
+          </div>
+          <div class="checks" style="margin:2px 0;gap:12px">
+            <label class="color-inline">Colour <input type="color" id="ovCol" value="#ffffff"></label>
+            <label class="color-inline"><input type="checkbox" id="ovBg" checked> Dark pill backdrop</label>
+          </div>
+
+          <h4>Logo Stamp</h4>
+          <div class="checks" style="margin:0;gap:8px">
+            <label class="btn" style="margin:0;cursor:pointer;min-height:34px;padding:5px 11px;font-size:12.5px"><input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg" hidden> + Upload Logo PNG/JPG</label>
+            <button type="button" id="clrLogo" hidden style="min-height:34px;padding:5px 10px;font-size:12px">Remove Logo</button>
+          </div>
+          <div id="logoOpts" hidden class="vid-grid-2">
+            <div><div class="range-lbl"><span>Logo Size</span><b id="lsV">14%</b></div><input id="logoSize" type="range" min="5" max="35" value="14"></div>
+            <div><div class="range-lbl"><span>Opacity</span><b id="loV">85%</b></div><input id="logoOp" type="range" min="15" max="100" value="85"></div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Color -->
+        <div class="vid-insp-pane" id="pane-color" role="tabpanel" hidden>
+          <h4>Look Presets <small>Live</small></h4>
+          <div class="presets vid-look-grid" id="lookPresets">
+            <button type="button" class="picked" data-look="orig">Original</button>
+            <button type="button" data-look="vivid">Vivid</button>
+            <button type="button" data-look="warm">Warm</button>
+            <button type="button" data-look="cool">Cool</button>
+            <button type="button" data-look="noir">B&amp;W Noir</button>
+            <button type="button" data-look="high">Contrast</button>
+          </div>
+
+          <h4>Tone &amp; Grading</h4>
+          <div><div class="range-lbl"><span>Brightness</span><b id="brV">100%</b></div><input id="br" type="range" min="40" max="180" value="100"></div>
+          <div><div class="range-lbl"><span>Contrast</span><b id="ctV">100%</b></div><input id="ct" type="range" min="40" max="180" value="100"></div>
+          <div><div class="range-lbl"><span>Saturation</span><b id="saV">100%</b></div><input id="sa" type="range" min="0" max="200" value="100"></div>
+          <div class="vid-grid-2">
+            <div><div class="range-lbl"><span>Warmth</span><b id="wmV">0%</b></div><input id="wm" type="range" min="0" max="100" value="0"></div>
+            <div><div class="range-lbl"><span>Vignette</span><b id="vgV">0%</b></div><input id="vg" type="range" min="0" max="80" value="0"></div>
+          </div>
+
+          <h4>Transform &amp; Video Fades</h4>
+          <div class="checks" style="margin:0;gap:10px">
+            <label class="color-inline"><input type="checkbox" id="bw"> B&amp;W</label>
+            <label class="color-inline"><input type="checkbox" id="mir"> Mirror H</label>
+          </div>
+          <div class="vid-grid-2">
+            <button type="button" id="vRotBtn" style="min-height:32px;font-size:12px">↻ Rotate 90° (<span id="vRotV">0°</span>)</button>
+            <button type="button" id="lookReset" style="min-height:32px;font-size:12px">Reset Look</button>
+          </div>
+          <p class="cap-notice">Video Fade In/Out shares the Fade In &amp; Fade Out sliders inside the <strong>Audio</strong> tab.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 3. Bottom Compact Timeline Dock -->
+  <div class="vid-timeline-dock">
+    <div class="vid-tl-head">
+      <div class="vid-tl-title">
+        <span>Timeline &amp; Waveform</span>
+        <span class="vid-tl-chip" id="clipDur">0:00.0 kept</span>
+      </div>
+      <span class="vid-audio-lbl" id="audioTrackLbl">Decoding audio…</span>
+    </div>
+    <div class="vid-track-wrap" id="trkWrap" title="Click or drag waveform to seek">
+      <canvas id="trkWave" aria-label="Interactive audio waveform timeline"></canvas>
+    </div>
+    <input id="seekBar" class="vid-seek-mini" type="range" min="0" max="100" step="0.05" value="0" aria-label="Seek video">
+    <div class="vid-tl-controls">
+      <div class="vid-tl-btns">
+        <button type="button" id="setStart" title="Set trim start at playhead">Set In</button>
+        <button type="button" id="setEnd" title="Set trim end at playhead">Set Out</button>
+        <button type="button" id="setCutStart" title="Mark middle cut start at playhead">Cut In</button>
+        <button type="button" id="setCutEnd" title="Mark middle cut end at playhead">Cut Out</button>
+        <button type="button" id="cutMiddleBtn">Toggle Cut Middle</button>
+        <button type="button" id="resetTrimBtn">Reset Trim</button>
+      </div>
+      <div class="vid-tl-inputs">
+        <label>In <input id="from" type="number" min="0" step="0.1" value="0" aria-label="Trim start seconds">s</label>
+        <label>Out <input id="to" type="number" min="0" step="0.1" value="0" aria-label="Trim end seconds">s</label>
+        <label class="color-inline"><input type="checkbox" id="cutOn"> Cut middle</label>
+        <span id="cutFields" class="vid-cut-fields-inline" hidden>
+          <label>from <input id="cutA" type="number" min="0" step="0.1" value="0" aria-label="Cut start seconds"></label>
+          <label>to <input id="cutB" type="number" min="0" step="0.1" value="0" aria-label="Cut end seconds"></label>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Output Drawer (compact banner below studio after export / WAV extraction) -->
+  <div id="output" class="vid-output-drawer"></div>
 </div>`)
 
   const v = $('pv'), cv = $('pvCanvas'), cg = cv.getContext('2d')
@@ -222,9 +307,23 @@ if (tool === 'video-toolkit') {
   let file = null, busy = false, cancelFlag = false, ac = null, srcNode = null, gainNode = null, dest = null
   let vRot = 0, rafId = null, loopClip = false, logoImg = null, vidUrl = null, outUrl = null, wavUrl = null
   let decodedAudio = null, hasAudio = false, wavePeaks = [], cues = [], selectedCueIdx = -1, decodeSeq = 0
-  let activeRec = null, durationResolved = false, userEditedTrim = false
+  let activeRec = null, durationResolved = false, userEditedTrim = false, previewMuted = false
 
   bindDrop($('dropVid'), $('vid'))
+
+  // Inspector Tab Switching
+  const setActiveTab = name => {
+    workspace.querySelectorAll('.vid-insp-tabs button[data-vtab]').forEach(btn => {
+      const on = btn.dataset.vtab === name
+      btn.setAttribute('aria-selected', on ? 'true' : 'false')
+    })
+    workspace.querySelectorAll('.vid-insp-pane').forEach(pane => {
+      pane.hidden = pane.id !== `pane-${name}`
+    })
+  }
+  workspace.querySelectorAll('.vid-insp-tabs button[data-vtab]').forEach(btn => {
+    btn.onclick = () => setActiveTab(btn.dataset.vtab)
+  })
 
   const bitrates = { 1080: 65e5, 720: 32e5, 480: 14e5, 360: 75e4 }
   const getDuration = () => {
@@ -267,7 +366,7 @@ if (tool === 'video-toolkit') {
 
   const buildWavePeaks = buf => {
     if (!buf || !buf.length) return []
-    const bars = 180
+    const bars = 200
     const chData = buf.getChannelData(0)
     const step = Math.max(1, Math.floor(chData.length / bars))
     const peaks = new Array(bars).fill(0)
@@ -287,8 +386,8 @@ if (tool === 'video-toolkit') {
 
   const drawWaveform = () => {
     const rect = waveCv.getBoundingClientRect()
-    const w = Math.max(300, Math.round(rect.width || 600))
-    const h = Math.max(64, Math.round(rect.height || 76))
+    const w = Math.max(280, Math.round(rect.width || 600))
+    const h = Math.max(54, Math.round(rect.height || 64))
     if (waveCv.width !== w || waveCv.height !== h) { waveCv.width = w; waveCv.height = h }
     wg.clearRect(0, 0, w, h)
     wg.fillStyle = '#eef4fc'
@@ -300,17 +399,14 @@ if (tool === 'video-toolkit') {
     const cut = getCut()
 
     if (dur > 0) {
-      // Highlight trimmed region
       const ax = (a / dur) * w, bx = (b / dur) * w
       wg.fillStyle = '#ffffff'
       wg.fillRect(ax, 0, Math.max(0, bx - ax), h)
-      // Dim outside trimmed region
       wg.fillStyle = 'rgba(12, 32, 66, 0.14)'
       if (ax > 0) wg.fillRect(0, 0, ax, h)
       if (bx < w) wg.fillRect(bx, 0, w - bx, h)
     }
 
-    // Draw waveform bars
     const midY = h / 2
     if (wavePeaks.length) {
       const bw = w / wavePeaks.length
@@ -318,7 +414,7 @@ if (tool === 'video-toolkit') {
         const t = dur > 0 ? ((i + 0.5) / wavePeaks.length) * dur : 0
         const inRange = dur <= 0 || (t >= a && t <= b && !(cut && t >= cut[0] && t <= cut[1]))
         wg.fillStyle = inRange ? '#076baf' : '#9eb3ce'
-        const bh = Math.max(3, wavePeaks[i] * (h - 22))
+        const bh = Math.max(3, wavePeaks[i] * (h - 18))
         wg.fillRect(i * bw + 0.5, midY - bh / 2, Math.max(1.5, bw - 1.5), bh)
       }
     } else {
@@ -330,7 +426,6 @@ if (tool === 'video-toolkit') {
       wg.stroke()
     }
 
-    // Draw cut middle section overlay
     if (dur > 0 && cut) {
       const cx1 = (cut[0] / dur) * w, cx2 = (cut[1] / dur) * w
       wg.fillStyle = 'rgba(220, 38, 38, 0.25)'
@@ -340,17 +435,16 @@ if (tool === 'video-toolkit') {
       wg.strokeRect(cx1, 1, Math.max(2, cx2 - cx1), h - 2)
     }
 
-    // Draw caption cue markers along bottom strip
+    // Subtle caption cue ticks along bottom edge
     if (dur > 0 && cues.length) {
       for (let i = 0; i < cues.length; i++) {
         const c = cues[i]
         const x1 = Math.max(0, (c.start / dur) * w), x2 = Math.min(w, (c.end / dur) * w)
         wg.fillStyle = i === selectedCueIdx ? '#f97316' : '#008c6e'
-        wg.fillRect(x1, h - 7, Math.max(2, x2 - x1), 5)
+        wg.fillRect(x1, h - 6, Math.max(2, x2 - x1), 4)
       }
     }
 
-    // Draw trim borders & playhead
     if (dur > 0) {
       const ax = (a / dur) * w, bx = (b / dur) * w
       wg.fillStyle = '#076baf'
@@ -373,10 +467,15 @@ if (tool === 'video-toolkit') {
     $('clipDur').textContent = `${fmtTime(sel)} kept${cutLen ? ' (cut ' + fmtTime(cutLen) + ')' : ''} · ${fmtTime(outDur)} at ${sp}×`
     $('curTimeLbl').textContent = fmtTime(v.currentTime || 0)
     $('totTimeLbl').textContent = fmtTime(dur)
+    const aspVal = $('aspect').value
+    const aspLbl = aspVal === 'orig' ? 'Orig' : aspVal
+    $('aspectBadge').textContent = $('audioMode').value === 'wav' ? 'Audio WAV' : `${aspLbl} · ${$('res').value}p`
     const br = bitrates[$('res').value] || 32e5, aud = $('audioMode').value === 'mute' ? 0 : 128e3
-    $('estSize').textContent = $('audioMode').value === 'wav'
+    const estTxt = $('audioMode').value === 'wav'
       ? `Est. ~${((sel * 48000 * 4) / 1048576).toFixed(1)} MB WAV`
       : `Est. ~${((outDur * (br + aud) / 8) / 1048576).toFixed(1)} MB`
+    $('estSize').textContent = estTxt
+    $('estSizeFmt').textContent = estTxt
     drawWaveform()
   }
 
@@ -508,7 +607,6 @@ if (tool === 'video-toolkit') {
     cg.drawImage(v, -dw / 2, -dh / 2, dw, dh)
     cg.restore()
 
-    // Vignette
     const vig = +$('vg').value || 0
     if (vig > 0) {
       const rad = Math.hypot(cw, ch) * 0.55
@@ -522,7 +620,6 @@ if (tool === 'video-toolkit') {
     drawOverlay(cw, ch)
     drawCaptions(cw, ch)
 
-    // Smooth fade in / fade out overlay
     const a = +$('from').value || 0, b = +$('to').value || getDuration()
     const fi = +$('fadeIn').value || 0, fo = +$('fadeOut').value || 0, t = v.currentTime || 0
     let dark = 0
@@ -533,7 +630,7 @@ if (tool === 'video-toolkit') {
   }
 
   const previewGainAt = t => {
-    const base = $('audioMode').value === 'mute' ? 0 : (+$('vol').value || 100) / 100
+    const base = (previewMuted || $('audioMode').value === 'mute') ? 0 : (+$('vol').value || 100) / 100
     const a = +$('from').value || 0, b = +$('to').value || getDuration()
     const fi = +$('fadeIn').value || 0, fo = +$('fadeOut').value || 0
     let mul = 1
@@ -542,14 +639,18 @@ if (tool === 'video-toolkit') {
     return Math.max(0, base * mul)
   }
 
+  const syncPreviewAudio = () => {
+    if (gainNode && ac) gainNode.gain.setValueAtTime(previewGainAt(v.currentTime), ac.currentTime)
+    else v.muted = previewMuted || $('audioMode').value === 'mute'
+  }
+
   const tickPreview = () => {
     if (v.paused || v.ended) { $('playBtn').textContent = '▶ Play'; return }
     const cut = getCut()
     if (cut && v.currentTime >= cut[0] && v.currentTime < cut[1]) v.currentTime = cut[1]
     $('seekBar').value = v.currentTime
     if (loopClip && v.currentTime >= +$('to').value) v.currentTime = +$('from').value
-    if (gainNode && ac) gainNode.gain.setValueAtTime(previewGainAt(v.currentTime), ac.currentTime)
-    else v.muted = $('audioMode').value === 'mute'
+    syncPreviewAudio()
     paintFrame(); updateMeta()
     rafId = requestAnimationFrame(tickPreview)
   }
@@ -558,9 +659,9 @@ if (tool === 'video-toolkit') {
   const renderCueList = () => {
     const box = $('cueList')
     box.replaceChildren()
-    $('capStats').textContent = `${cues.length} ${cues.length === 1 ? 'cue' : 'cues'} · 100% offline`
+    $('capStats').textContent = `${cues.length} ${cues.length === 1 ? 'cue' : 'cues'} · offline`
     if (!cues.length) {
-      box.append(el('div', 'No caption cues yet. Click Auto-Generate Captions, Add Cue at Playhead, or import an .SRT/.VTT file.', 'cap-empty'))
+      box.append(el('div', 'No cues yet. Click Auto-Generate VAD, + Add Cue, or Import .SRT/.VTT.', 'cap-empty'))
       drawWaveform()
       return
     }
@@ -574,10 +675,11 @@ if (tool === 'video-toolkit') {
       seekB.className = 'cap-seek'
       seekB.title = 'Seek & select cue'
 
-      const sIn = el('input'); sIn.type = 'number'; sIn.step = '0.1'; sIn.min = '0'; sIn.value = c.start.toFixed(1); sIn.ariaLabel = 'Cue start seconds'
-      const eIn = el('input'); eIn.type = 'number'; eIn.step = '0.1'; eIn.min = '0'; eIn.value = c.end.toFixed(1); eIn.ariaLabel = 'Cue end seconds'
+      const sIn = el('input'); sIn.type = 'number'; sIn.className = 'cap-s'; sIn.step = '0.1'; sIn.min = '0'; sIn.value = c.start.toFixed(1); sIn.ariaLabel = 'Cue start seconds'
+      const eIn = el('input'); eIn.type = 'number'; eIn.className = 'cap-e'; eIn.step = '0.1'; eIn.min = '0'; eIn.value = c.end.toFixed(1); eIn.ariaLabel = 'Cue end seconds'
       const tIn = el('input'); tIn.type = 'text'; tIn.className = 'cap-text'; tIn.value = c.text; tIn.placeholder = 'Caption text…'; tIn.ariaLabel = 'Caption text'
       const delB = button('×', () => { cues.splice(idx, 1); if (selectedCueIdx === idx) selectedCueIdx = -1; renderCueList(); paintFrame() })
+      delB.className = 'cap-del'
       delB.title = 'Delete cue'
 
       sIn.onchange = () => { c.start = Math.max(0, +sIn.value || 0); if (c.end <= c.start) { c.end = +(c.start + 1).toFixed(1); eIn.value = c.end }; paintFrame(); drawWaveform() }
@@ -585,7 +687,7 @@ if (tool === 'video-toolkit') {
       tIn.onfocus = () => { selectedCueIdx = idx; box.querySelectorAll('.cap-row').forEach((r, ri) => r.classList.toggle('active', ri === idx)) }
       tIn.oninput = () => { c.text = tIn.value; paintFrame() }
 
-      row.append(seekB, sIn, eIn, tIn, delB)
+      row.append(seekB, sIn, eIn, delB, tIn)
       box.append(row)
     })
     drawWaveform()
@@ -622,11 +724,11 @@ if (tool === 'video-toolkit') {
       const p20 = sorted[Math.floor(sorted.length * 0.2)] || 0
       const p85 = sorted[Math.floor(sorted.length * 0.85)] || 0
       const threshold = Math.max(0.012, p20 * 2.2, p85 * 0.22)
-      if (p85 < 0.006) continue // effectively silent
+      if (p85 < 0.006) continue
 
       let inSpeech = false, segStartF = 0, silenceCount = 0
-      const maxGapFrames = 7 // 350ms pause splits cues
-      const maxSegFrames = 70 // 3.5s max cue length
+      const maxGapFrames = 7
+      const maxSegFrames = 70
 
       for (let i = 0; i < rmsArr.length; i++) {
         const voiced = rmsArr[i] >= threshold
@@ -725,7 +827,6 @@ if (tool === 'video-toolkit') {
     const vad = detectSpeechSegments()
     let slots
     if (vad.segments.length >= lines.length) {
-      // Group speech segments into lines.length buckets proportionally
       slots = []
       for (let i = 0; i < lines.length; i++) {
         const i0 = Math.floor((i * vad.segments.length) / lines.length)
@@ -733,7 +834,6 @@ if (tool === 'video-toolkit') {
         slots.push([vad.segments[i0][0], vad.segments[i1][1]])
       }
     } else if (vad.segments.length > 0) {
-      // Distribute lines proportionally across the combined speech span
       const weights = lines.map(l => Math.max(3, l.length))
       const totalW = weights.reduce((a, b) => a + b, 0)
       const speechDur = vad.segments.reduce((a, [s, e]) => a + (e - s), 0)
@@ -780,7 +880,7 @@ if (tool === 'video-toolkit') {
   $('dictateBtn').onclick = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SR) {
-      $('capNotice').textContent = 'Live browser dictation is unavailable in this browser. Use Auto-Generate Captions (audio waveform VAD), Transcript Auto-Aligner, or Import .SRT/.VTT.'
+      $('capNotice').textContent = 'Live browser dictation is unavailable in this browser. Use Auto-Generate VAD, Transcript Auto-Aligner, or Import .SRT/.VTT.'
       return
     }
     try {
@@ -788,7 +888,7 @@ if (tool === 'video-toolkit') {
       rec.lang = 'en-IN'
       rec.interimResults = false
       rec.maxAlternatives = 1
-      $('dictateBtn').textContent = '🎙 Listening…'
+      $('dictateBtn').textContent = 'Listening…'
       rec.onresult = ev => {
         const spoken = ev.results?.[0]?.[0]?.transcript?.trim()
         if (spoken) {
@@ -803,18 +903,18 @@ if (tool === 'video-toolkit') {
         }
       }
       rec.onerror = ev => {
-        $('dictateBtn').textContent = '🎙 Dictate Cue'
+        $('dictateBtn').textContent = 'Dictate'
         if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-          $('capNotice').textContent = 'Microphone access is blocked by site privacy policy (Permissions-Policy: microphone=()). Use offline Auto-Generate Captions or Transcript Auto-Aligner instead.'
+          $('capNotice').textContent = 'Microphone access is blocked by site privacy policy (Permissions-Policy: microphone=()). Use offline Auto-Generate VAD or Transcript Auto-Aligner instead.'
         } else {
-          $('capNotice').textContent = `Dictation stopped (${ev.error || 'unavailable'}). Use offline Auto-Generate Captions or Transcript Auto-Aligner.`
+          $('capNotice').textContent = `Dictation stopped (${ev.error || 'unavailable'}). Use offline Auto-Generate VAD or Transcript Auto-Aligner.`
         }
       }
-      rec.onend = () => { $('dictateBtn').textContent = '🎙 Dictate Cue' }
+      rec.onend = () => { $('dictateBtn').textContent = 'Dictate' }
       rec.start()
     } catch {
-      $('dictateBtn').textContent = '🎙 Dictate Cue'
-      $('capNotice').textContent = 'Microphone dictation is blocked by privacy policy. Use offline Auto-Generate Captions or Transcript Auto-Aligner.'
+      $('dictateBtn').textContent = 'Dictate'
+      $('capNotice').textContent = 'Microphone dictation is blocked by privacy policy. Use offline Auto-Generate VAD or Transcript Auto-Aligner.'
     }
   }
 
@@ -858,17 +958,22 @@ if (tool === 'video-toolkit') {
 
   $('clrCapBtn').onclick = () => { cues = []; selectedCueIdx = -1; renderCueList(); paintFrame() }
 
-  // Presets
-  for (const b of workspace.querySelectorAll('#vPresets button')) b.onclick = () => {
-    workspace.querySelectorAll('#vPresets button').forEach(x => x.classList.remove('picked')); b.classList.add('picked')
-    const k = b.dataset.vp
+  // Presets (synced between top studio bar & Format inspector tab)
+  const applyPreset = (k, labelTxt) => {
+    workspace.querySelectorAll('#vPresets button, #vPresetsPanel button').forEach(x => {
+      x.classList.toggle('picked', x.dataset.vp === k)
+    })
     if (k === 'reels') { $('aspect').value = '9:16'; $('framing').value = 'blur'; $('res').value = '1080'; $('fps').value = '30'; $('audioMode').value = 'keep' }
     if (k === 'yt') { $('aspect').value = '16:9'; $('framing').value = 'crop'; $('res').value = '1080'; $('fps').value = '30'; $('audioMode').value = 'keep' }
     if (k === 'square') { $('aspect').value = '1:1'; $('framing').value = 'blur'; $('res').value = '720'; $('fps').value = '30'; $('audioMode').value = 'keep' }
     if (k === 'feed') { $('aspect').value = '4:5'; $('framing').value = 'blur'; $('res').value = '1080'; $('fps').value = '30'; $('audioMode').value = 'keep' }
     if (k === 'wa') { $('aspect').value = 'orig'; $('res').value = '480'; $('fps').value = '24'; $('audioMode').value = 'keep' }
-    if (k === 'wav') { $('audioMode').value = 'wav' }
-    syncFramingUI(); paintFrame(); updateMeta(); statusText(`Preset applied: ${b.textContent}`)
+    if (k === 'wav') { $('audioMode').value = 'wav'; setActiveTab('audio') }
+    syncFramingUI(); syncPreviewAudio(); paintFrame(); updateMeta()
+    statusText(`Preset applied: ${labelTxt || k}`)
+  }
+  for (const b of workspace.querySelectorAll('#vPresets button, #vPresetsPanel button')) {
+    b.onclick = () => applyPreset(b.dataset.vp, b.textContent)
   }
 
   // Color looks
@@ -902,7 +1007,7 @@ if (tool === 'video-toolkit') {
   })
   $('vol').oninput = () => {
     $('volV').textContent = $('vol').value + '%'
-    if (gainNode && ac) gainNode.gain.setValueAtTime(previewGainAt(v.currentTime), ac.currentTime)
+    syncPreviewAudio()
   }
   ;['fadeIn', 'fadeOut'].forEach(id => $(id).oninput = () => { $(id === 'fadeIn' ? 'fiV' : 'foV').textContent = (+$(id).value).toFixed(1) + 's'; paintFrame() })
   ;['logoSize', 'logoOp'].forEach(id => $(id).oninput = () => { $(id === 'logoSize' ? 'lsV' : 'loV').textContent = $(id).value + '%'; paintFrame() })
@@ -913,6 +1018,7 @@ if (tool === 'video-toolkit') {
   })
   ;['ovText', 'from', 'to', 'cutA', 'cutB', 'speed', 'audioMode', 'fps', 'capSize'].forEach(id => $(id).oninput = () => {
     if (id === 'from' || id === 'to' || id === 'cutA' || id === 'cutB') userEditedTrim = true
+    if (id === 'audioMode') syncPreviewAudio()
     paintFrame(); updateMeta()
   })
   $('speed').onchange = () => { v.playbackRate = +$('speed').value; updateMeta() }
@@ -971,6 +1077,50 @@ if (tool === 'video-toolkit') {
     updateMeta()
     statusText($('cutOn').checked ? 'Middle section cut active.' : 'Middle section cut turned off.')
   }
+  $('resetTrimBtn').onclick = () => {
+    const dur = getDuration()
+    if (!file || dur <= 0) return
+    userEditedTrim = false
+    $('from').value = 0
+    const capped = Math.min(dur, 300)
+    $('to').value = (dur < 0.5 ? capped : Math.floor(capped * 10) / 10).toFixed(dur < 0.5 ? 2 : 1)
+    $('cutOn').checked = false; $('cutFields').hidden = true
+    $('cutA').value = (Math.floor(dur * 0.35 * 10) / 10).toFixed(1)
+    $('cutB').value = (Math.floor(dur * 0.55 * 10) / 10).toFixed(1)
+    updateMeta(); paintFrame()
+    statusText('Trim and middle cut reset.')
+  }
+
+  // Transport nudge & preview mute
+  $('stepBackBtn').onclick = () => {
+    if (!file) return
+    const t = Math.max(0, (v.currentTime || 0) - 0.1)
+    v.currentTime = t; $('seekBar').value = t; updateMeta()
+  }
+  $('stepFwdBtn').onclick = () => {
+    const dur = getDuration()
+    if (!file || dur <= 0) return
+    const t = Math.min(dur, (v.currentTime || 0) + 0.1)
+    v.currentTime = t; $('seekBar').value = t; updateMeta()
+  }
+  $('mutePvBtn').onclick = () => {
+    previewMuted = !previewMuted
+    $('mutePvBtn').setAttribute('aria-pressed', previewMuted ? 'true' : 'false')
+    $('mutePvBtn').textContent = previewMuted ? '🔇 Muted' : '🔊 Preview'
+    syncPreviewAudio()
+  }
+
+  // Spacebar play/pause shortcut when not typing in inputs
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' || !file || busy) return
+    const tag = document.activeElement?.tagName
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY', 'A'].includes(tag)) return
+    e.preventDefault()
+    $('playBtn').click()
+  })
+
+  // Keep waveform crisp on resize
+  window.addEventListener('resize', () => { if (file) drawWaveform() })
 
   // Waveform scrub interaction
   let draggingWave = false
@@ -1017,8 +1167,7 @@ if (tool === 'video-toolkit') {
     loopClip = false
     if (v.paused) {
       if (ac) ensureAudioGraph()
-      if (gainNode && ac) gainNode.gain.setValueAtTime(previewGainAt(v.currentTime), ac.currentTime)
-      else v.muted = $('audioMode').value === 'mute'
+      syncPreviewAudio()
       v.playbackRate = +$('speed').value
       v.play().catch(() => {})
       $('playBtn').textContent = '⏸ Pause'
@@ -1034,8 +1183,7 @@ if (tool === 'video-toolkit') {
     if (!file) return
     loopClip = true
     if (ac) ensureAudioGraph()
-    if (gainNode && ac) gainNode.gain.setValueAtTime(previewGainAt(v.currentTime), ac.currentTime)
-    else v.muted = $('audioMode').value === 'mute'
+    syncPreviewAudio()
     v.currentTime = +$('from').value || 0
     v.playbackRate = +$('speed').value
     v.play().catch(() => {})
@@ -1071,7 +1219,7 @@ if (tool === 'video-toolkit') {
     }
     durationResolved = true
     if (!busy && v.currentTime > dur) v.currentTime = Math.min(0.1, dur / 2)
-    $('vidMeta').textContent = `${v.videoWidth}×${v.videoHeight} · ${fmtTime(dur)} · ${formatSize(file.size)}`
+    $('vidMeta').textContent = `${file.name} · ${v.videoWidth}×${v.videoHeight} · ${fmtTime(dur)} · ${formatSize(file.size)}`
     updateMeta()
     paintFrame()
   }
@@ -1120,9 +1268,11 @@ if (tool === 'video-toolkit') {
     vidUrl = URL.createObjectURL(f)
     cues = []; selectedCueIdx = -1; decodedAudio = null; hasAudio = false; wavePeaks = []
     durationResolved = false; userEditedTrim = false
-    v.muted = false
-    $('output').replaceChildren(); $('dropVid').style.display = 'none'; $('vidWrap').hidden = false
+    v.muted = previewMuted
+    $('output').replaceChildren(); $('inlineWavSlot').replaceChildren()
+    $('dropVid').style.display = 'none'; $('vidWrap').hidden = false
     $('progBox').hidden = true
+    document.body.classList.add('vid-editing')
     const seq = ++decodeSeq
     v.src = vidUrl
     v.onloadedmetadata = () => {
@@ -1133,7 +1283,7 @@ if (tool === 'video-toolkit') {
       } else {
         $('seekBar').max = 0
         $('from').value = 0; $('to').value = 0; $('cutA').value = 0; $('cutB').value = 0
-        $('vidMeta').textContent = `${v.videoWidth}×${v.videoHeight} · ${fmtTime(v.duration)} · ${formatSize(f.size)}`
+        $('vidMeta').textContent = `${f.name} · ${v.videoWidth}×${v.videoHeight} · ${fmtTime(v.duration)} · ${formatSize(f.size)}`
         const onProbeDone = () => {
           if (seq !== decodeSeq) return
           if (Number.isFinite(v.duration) && v.duration > 0) {
@@ -1147,7 +1297,7 @@ if (tool === 'video-toolkit') {
         v.currentTime = 1e101
       }
       renderCueList(); paintFrame(); updateMeta()
-      statusText('Video loaded — trim waveform, auto-generate captions, extract WAV, or apply a preset.')
+      statusText('Studio ready — trim waveform, switch inspector tabs, extract WAV, or export with no watermark.')
     }
     v.onerror = () => statusText('This browser cannot decode that video file.', true)
     decodeVideoAudio(f, seq)
@@ -1243,12 +1393,20 @@ if (tool === 'video-toolkit') {
     if (wavUrl) URL.revokeObjectURL(wavUrl)
     wavUrl = URL.createObjectURL(blob)
 
+    const baseName = (file.name || 'audio').replace(/\.[^.]+$/, '')
+
+    // Populate compact inline player inside Audio inspector tab
+    const inlineAud = el('audio'); inlineAud.controls = true; inlineAud.src = wavUrl
+    const inlineDl = button(`Download WAV · ${formatSize(blob.size)}`, () => download(blob, `${baseName}-audio.wav`))
+    inlineDl.className = 'wav-dl-btn'
+    $('inlineWavSlot').replaceChildren(inlineAud, inlineDl)
+
+    // Populate output drawer banner below studio
     const aud = el('audio'); aud.controls = true; aud.src = wavUrl; aud.style.width = '100%'
     const metrics = el('div', '', 'metrics')
     for (const [val, lbl] of [[fmtTime(totalSamples / r), 'Duration'], [`${r} Hz`, 'Sample Rate'], [`${ch}ch 16-bit`, 'PCM WAV'], [formatSize(blob.size), 'File Size']]) {
       const bx = el('div', lbl); bx.prepend(el('strong', val)); metrics.append(bx)
     }
-    const baseName = (file.name || 'audio').replace(/\.[^.]+$/, '')
     const dl = button(`Download Audio (.wav) · ${formatSize(blob.size)}`, () => download(blob, `${baseName}-audio.wav`))
     dl.className = 'primary'
     const box = el('div', '', 'subcard')
@@ -1394,7 +1552,8 @@ if (tool === 'video-toolkit') {
       $('output').replaceChildren(box)
       $('progFill').style.width = '100%'
       $('progTxt').textContent = 'Export complete — ready to download!'
-      statusText('Video exported locally.')
+      setTimeout(() => { if (!busy) $('progBox').hidden = true }, 2200)
+      statusText('Video exported locally — no watermark added.')
     } finally {
       busy = false; activeRec = null
       $('cancelBtn').hidden = true

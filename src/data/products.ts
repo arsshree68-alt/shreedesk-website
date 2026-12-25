@@ -147,8 +147,8 @@ export const products: Product[] = [
     overview:
       'Play six instant, ad-free browser games with personal-best score tracking saved locally on your device.',
     uses: [
+      'Typing Test Studio (English, Hindi & Exams)',
       '2048 Slide',
-      'Typing speed sprint',
       'Memory match',
       'Tic-tac-toe',
       'Word scramble',
@@ -156,14 +156,14 @@ export const products: Product[] = [
     ],
     tools: [
       {
+        slug: 'typing-test',
+        title: 'Typing Test Studio',
+        desc: 'English, Hindi Unicode (Inscript), Hinglish & official SSC, CPCT & RRB NTPC exam tests with WPM chart, weak keys & certificate.',
+      },
+      {
         slug: '2048',
         title: '2048 Slide',
         desc: 'Combine matching numbered tiles on a 4×4 grid to reach 2048 and keep going.',
-      },
-      {
-        slug: 'typing-sprint',
-        title: 'Typing speed sprint',
-        desc: 'Measure live WPM, raw WPM and accuracy across 30s, 60s and Quote sprints.',
       },
       {
         slug: 'memory-match',

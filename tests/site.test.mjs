@@ -40,7 +40,8 @@ test('ecosystem catalog stays consolidated and synchronized', () => {
   const play = products.find((p) => p.slug === 'play')
   assert.equal(play?.tools.length, 6)
   assert(play?.tools.some((t) => t.slug === '2048'))
-  assert(play?.tools.some((t) => t.slug === 'typing-sprint'))
+  assert(play?.tools.some((t) => t.slug === 'typing-test'))
+  assert(!play?.tools.some((t) => t.slug === 'typing-sprint'))
 
   const blog = products.find((p) => p.slug === 'blog')
   assert.ok(blog)
