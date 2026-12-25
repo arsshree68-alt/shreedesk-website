@@ -41,21 +41,31 @@ heading.parentElement.append(share)
 }
 
 // paste a copied image or screenshot into image tools
-document.addEventListener('paste',e=>{const input=workspace?.querySelector('input[type=file][accept*="image/"]'),file=e.clipboardData?.files[0]
-if(!input||!file||!input.accept.includes(file.type))return
-const data=new DataTransfer();data.items.add(file);input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))})
+document.addEventListener('paste',e=>{
+const items=[...(e.clipboardData?.files||[])]
+if(!items.length)return
+const input=workspace?.querySelector('input[type=file][accept*="image/"]')
+if(!input)return
+const ok=items.filter(f=>input.accept.split(',').some(a=>f.type===a.trim()))
+if(!ok.length)return
+const data=new DataTransfer();(input.multiple?ok:ok.slice(0,1)).forEach(f=>{
+const named=f.name?f:new File([f],`pasted-${Date.now()}.${(f.type.split('/')[1]||'png').replace('jpeg','jpg')}`,{type:f.type})
+data.items.add(named)
+})
+input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))
+})
 // drop a CSV file straight onto the data box
 workspace?.addEventListener('dragover',e=>{if(e.target.id==='raw')e.preventDefault()})
 workspace?.addEventListener('drop',async e=>{const file=e.dataTransfer.files[0];if(e.target.id!=='raw'||!file)return;e.preventDefault()
 if(file.size>3000000||!/\.csv$/i.test(file.name)){statusText('Drop a CSV file smaller than 3 MB.',true);return}
 e.target.value=await file.text();e.target.dispatchEvent(new Event('input',{bubbles:true}))})
 
-// drop an image or CSV anywhere on a tool to open it
+// drop an image or PDF anywhere on a tool to open it (skip custom .drop-pro zones)
 const picker=()=>$('drop')?null:workspace?.querySelector('input[type=file]')
-workspace?.addEventListener('dragover',e=>{if(picker()&&e.dataTransfer.types.includes('Files'))e.preventDefault()})
-workspace?.addEventListener('drop',e=>{const input=picker(),files=[...e.dataTransfer.files]
+workspace?.addEventListener('dragover',e=>{if(e.target.closest?.('.drop-pro'))return;if(picker()&&e.dataTransfer.types.includes('Files'))e.preventDefault()})
+workspace?.addEventListener('drop',e=>{if(e.target.closest?.('.drop-pro'))return;const input=picker(),files=[...e.dataTransfer.files]
 if(!input||!files.length||e.defaultPrevented&&e.target.id==='raw')return
 e.preventDefault()
-const ok=files.filter(f=>!input.accept||input.accept.split(',').some(a=>a.startsWith('.')?f.name.toLowerCase().endsWith(a):f.type===a))
+const ok=files.filter(f=>!input.accept||input.accept.split(',').some(a=>a.trim().startsWith('.')?f.name.toLowerCase().endsWith(a.trim()):f.type===a.trim()))
 if(!ok.length){statusText('This file type is not supported here.',true);return}
 const data=new DataTransfer();(input.multiple?ok:ok.slice(0,1)).forEach(f=>data.items.add(f));input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))})

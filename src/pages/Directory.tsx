@@ -75,14 +75,26 @@ export function Directory({ blog = false }: { blog?: boolean }) {
           </button>
         </div>
       ) : blog ? (
-        <div className="blog-grid">
-          {feature && <BlogCard article={feature} feature />}
-          {posts
-            .filter((a) => a !== feature)
-            .map((a) => (
-              <BlogCard key={a.slug} article={a} />
-            ))}
-        </div>
+        <>
+          <div className="blog-grid">
+            {feature && <BlogCard article={feature} feature />}
+            {posts
+              .filter((a) => a !== feature)
+              .map((a) => (
+                <BlogCard key={a.slug} article={a} />
+              ))}
+          </div>
+          <aside className="notice blog-cta">
+            <div>
+              <strong>Explore all 10 engineering articles &amp; essays</strong>
+              <p>Deep dives on PDF internals, browser video/audio pipelines, JPEG DPI/EXIF, CSV security and strict CSP—plus an open community submission page.</p>
+            </div>
+            <div className="actions">
+              <a className="button secondary" href="/apps/blog/">Open ShreeDesk Blog ↗</a>
+              <a className="button primary" href="/apps/blog/submit/">Submit a Post</a>
+            </div>
+          </aside>
+        </>
       ) : (
         <div className="grid-cards">
           {tools.map((p) => (
@@ -108,6 +120,9 @@ export function ProductDetails() {
           <div className="flex items-center gap-4">
             <ProductMark icon={p.icon} />
             <Status product={p} />
+            <span className="count-pill">
+              {p.tools.length} {p.slug === 'blog' ? 'posts' : p.slug === 'play' ? 'games' : 'tools'}
+            </span>
           </div>
           <Intro title={p.name} text={p.overview} />
           <div className="actions"><a href={p.local} className="button primary">Open {p.name}</a>
@@ -116,11 +131,14 @@ export function ProductDetails() {
         <aside className="panel">
           <p className="kicker">{p.category}</p>
           <h2>{p.slug === 'blog' ? 'Read a guide' : 'Choose a tool'}</h2>
-          <ul>
+          <ul className="tool-detail-list">
             {p.tools.map((tool) => (
               <li key={tool.slug}>
                 <Check size={18} />
-                <a className="text-link" href={p.local+tool.slug+'/'}>{tool.title}</a>
+                <div>
+                  <a className="text-link" href={p.local+tool.slug+'/'}>{tool.title}</a>
+                  <p className="tool-desc">{tool.desc}</p>
+                </div>
               </li>
             ))}
           </ul>

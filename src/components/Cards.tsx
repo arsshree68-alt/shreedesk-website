@@ -12,19 +12,35 @@ export function ProductCard({
   directory?: boolean
 }) {
   const Heading = directory ? 'h2' : 'h3'
+  const countLabel =
+    p.tools.length +
+    ' ' +
+    (p.slug === 'blog' ? 'posts' : p.slug === 'play' ? 'games' : 'tools')
   return (
     <Link className="card product" to={productPath(p)}>
       <div className="flex justify-between items-start gap-2">
         <ProductMark icon={p.icon} />
-        <Status product={p} />
+        <div className="card-badges">
+          <span className="count-pill">{countLabel}</span>
+          <Status product={p} />
+        </div>
       </div>
       <Heading>{p.name}</Heading>
       <p>{p.description}</p>
       {directory && (
-        <div className="card-end">
-          <span>{p.category}</span>
-          <span className="text-link">Explore</span>
-        </div>
+        <>
+          <div className="tool-tags" aria-label="Featured tools">
+            {p.tools.slice(0, 3).map((t) => (
+              <span key={t.slug} className="tool-tag">
+                {t.title}
+              </span>
+            ))}
+          </div>
+          <div className="card-end">
+            <span>{p.category}</span>
+            <span className="text-link">Explore</span>
+          </div>
+        </>
       )}
     </Link>
   )
@@ -50,7 +66,6 @@ export function BlogCard({ article: a, feature = false }: { article: Article; fe
         <div className="meta">
           {feature && <b>Featured</b>}
           <span>{a.category}</span>
-          
         </div>
         <h2>{a.title}</h2>
         <p>{a.description}</p>

@@ -1,4 +1,4 @@
-import { Hero, Why, Updates, Newsletter } from '../sections/HomeSections.tsx'
+import { Hero, QuickLauncher, Why, Updates, Newsletter } from '../sections/HomeSections.tsx'
 import { SectionTitle } from '../components/UI.tsx'
 import { ProductCard } from '../components/Cards.tsx'
 import { products } from '../data/products.ts'
@@ -7,13 +7,7 @@ export function Home() {
   return (
     <>
       <Hero />
-      <nav className="wrap quick" aria-label="Popular tools">
-        <h2>Popular tools</h2>
-        <a className="button secondary" href="https://labs.shreedesk.in/photo-signature-resizer/">Resize photo or signature</a>
-        <a className="button secondary" href="https://pdf.shreedesk.in">Merge or compress PDF</a>
-        <a className="button secondary" href="https://data.shreedesk.in/csv-cleaner/">Clean a CSV file</a>
-        <a className="button secondary" href="https://office.shreedesk.in/word-counter/">Count words</a>
-      </nav>
+      <QuickLauncher />
       <section className="wrap band product-section" id="products" tabIndex={-1}>
         <SectionTitle link="/products" label="View all products">
           Our Products

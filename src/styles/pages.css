@@ -186,6 +186,39 @@ dialog::backdrop {
 .panel ul {
   margin-bottom: 1.7rem;
 }
+.tool-detail-list li {
+  margin-bottom: 0.95rem;
+}
+.tool-desc {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-top: 0.15rem;
+  color: var(--color-body);
+}
+.chip-tool {
+  background: white;
+  border-color: #c8daf8;
+  color: #154fde;
+}
+.blog-cta {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 1.5rem;
+}
+.blog-cta strong {
+  display: block;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+  margin-bottom: 0.25rem;
+}
+.blog-cta p {
+  margin: 0;
+  font-size: 0.94rem;
+}
 .notice {
   padding: 0.95rem 1.1rem;
   color: #365077;

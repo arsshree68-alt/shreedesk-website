@@ -44,14 +44,14 @@ heading.parentElement.append(share)
 document.addEventListener('paste',e=>{const input=workspace?.querySelector('input[type=file][accept*="image/"]'),file=e.clipboardData?.files[0]
 if(!input||!file||!input.accept.includes(file.type))return
 const data=new DataTransfer();data.items.add(file);input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))})
-// drop a CSV file straight onto the data box
+// drop a data file straight onto the data box
 workspace?.addEventListener('dragover',e=>{if(e.target.id==='raw')e.preventDefault()})
 workspace?.addEventListener('drop',async e=>{const file=e.dataTransfer.files[0];if(e.target.id!=='raw'||!file)return;e.preventDefault()
-if(file.size>3000000||!/\.csv$/i.test(file.name)){statusText('Drop a CSV file smaller than 3 MB.',true);return}
+if(file.size>3000000||!/\.(csv|tsv|txt|json)$/i.test(file.name)){statusText('Drop a CSV, TSV, TXT, or JSON file smaller than 3 MB.',true);return}
 e.target.value=await file.text();e.target.dispatchEvent(new Event('input',{bubbles:true}))})
 
 // drop an image or CSV anywhere on a tool to open it
-const picker=()=>$('drop')?null:workspace?.querySelector('input[type=file]')
+const picker=()=>($('drop')||workspace?.querySelector('.drop-pro'))?null:workspace?.querySelector('input[type=file]')
 workspace?.addEventListener('dragover',e=>{if(picker()&&e.dataTransfer.types.includes('Files'))e.preventDefault()})
 workspace?.addEventListener('drop',e=>{const input=picker(),files=[...e.dataTransfer.files]
 if(!input||!files.length||e.defaultPrevented&&e.target.id==='raw')return

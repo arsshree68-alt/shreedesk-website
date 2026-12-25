@@ -41,8 +41,31 @@ heading.parentElement.append(share)
 }
 
 // paste a copied image or screenshot into image tools
-document.addEventListener('paste',e=>{const input=workspace?.querySelector('input[type=file][accept*="image/"]'),file=e.clipboardData?.files[0]
-if(!input||!file||!input.accept.includes(file.type))return
+document.addEventListener('paste',e=>{
+const files=[...(e.clipboardData?.files||[])];if(!files.length)return
+if(tool==='photo-signature-resizer'){
+const isBatch=$('mBatch')?.getAttribute('aria-pressed')==='true'
+if(isBatch){
+const batchIn=$('batchFiles');if(!batchIn)return
+const ok=files.filter(f=>f.type.startsWith('image/'));if(!ok.length)return
+const data=new DataTransfer();ok.forEach(f=>data.items.add(f))
+batchIn.files=data.files;batchIn.dispatchEvent(new Event('change',{bubbles:true}))
+return
+}
+const file=files[0]
+if($('mJoin')?.getAttribute('aria-pressed')==='true'){
+const picIn=$('pic'),sigIn=$('sig')
+const target=(picIn&&picIn.dataset.hasFile==='1'&&sigIn)?sigIn:picIn
+if(target&&target.accept.includes(file.type)){const data=new DataTransfer();data.items.add(file);target.files=data.files;target.dispatchEvent(new Event('change',{bubbles:true}))}
+return
+}
+const picIn=$('pic')
+if(picIn&&picIn.accept.includes(file.type)){const data=new DataTransfer();data.items.add(file);picIn.files=data.files;picIn.dispatchEvent(new Event('change',{bubbles:true}))}
+return
+}
+const file=files[0]
+const input=workspace?.querySelector('input[type=file][accept*="image/"]')
+if(!input||!input.accept.includes(file.type))return
 const data=new DataTransfer();data.items.add(file);input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))})
 // drop a CSV file straight onto the data box
 workspace?.addEventListener('dragover',e=>{if(e.target.id==='raw')e.preventDefault()})
@@ -50,10 +73,18 @@ workspace?.addEventListener('drop',async e=>{const file=e.dataTransfer.files[0];
 if(file.size>3000000||!/\.csv$/i.test(file.name)){statusText('Drop a CSV file smaller than 3 MB.',true);return}
 e.target.value=await file.text();e.target.dispatchEvent(new Event('input',{bubbles:true}))})
 
-// drop an image or CSV anywhere on a tool to open it
-const picker=()=>$('drop')?null:workspace?.querySelector('input[type=file]')
-workspace?.addEventListener('dragover',e=>{if(picker()&&e.dataTransfer.types.includes('Files'))e.preventDefault()})
-workspace?.addEventListener('drop',e=>{const input=picker(),files=[...e.dataTransfer.files]
+// drop an image or CSV anywhere on a tool to open it (skip custom .drop-pro zones)
+const picker=()=>{
+if($('drop'))return null
+if(tool==='photo-signature-resizer'){
+if($('mBatch')?.getAttribute('aria-pressed')==='true')return $('batchFiles')
+if($('mJoin')?.getAttribute('aria-pressed')==='true')return ($('pic')?.dataset.hasFile==='1'&&$('sig'))?$('sig'):$('pic')
+return $('pic')
+}
+return workspace?.querySelector('input[type=file]')
+}
+workspace?.addEventListener('dragover',e=>{if(e.target.closest?.('.drop-pro'))return;if(picker()&&e.dataTransfer.types.includes('Files'))e.preventDefault()})
+workspace?.addEventListener('drop',e=>{if(e.target.closest?.('.drop-pro'))return;const input=picker(),files=[...e.dataTransfer.files]
 if(!input||!files.length||e.defaultPrevented&&e.target.id==='raw')return
 e.preventDefault()
 const ok=files.filter(f=>!input.accept||input.accept.split(',').some(a=>a.startsWith('.')?f.name.toLowerCase().endsWith(a):f.type===a))

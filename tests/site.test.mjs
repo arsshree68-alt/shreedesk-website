@@ -4,15 +4,69 @@ import { validate, mailto } from '../src/lib/contact.ts'
 import { httpsUrl, search, matches } from '../src/lib/search.ts'
 import { searchIndex, pageInfo } from '../src/lib/routes.ts'
 import { categories, products } from '../src/data/products.ts'
+import { articles } from '../src/data/articles.ts'
+import { solutions } from '../src/data/sections.ts'
+import { site } from '../src/config/site.ts'
 test('site search ranks titles first and reaches every type of content', () => {
   const find = (q) => search(searchIndex, q)[0]?.path
   assert.equal(find('PDFMaster'), '/products/pdfmaster')
   assert.equal(find('CLEAN spreadsheet'), '/blog/clean-a-spreadsheet')
+  assert.equal(find('Prepare exam photos'), '/blog/prepare-exam-documents-locally')
+  assert.equal(find('Prepare exam & KYC forms'), '/solutions#exam-forms')
+  assert.equal(find('2048 Slide'), '/apps/play/2048/')
   assert.equal(find('Roadmap'), '/about#roadmap')
   assert.equal(find('Privacy Policy'), '/privacy')
   assert.equal(find('Prepare a report'), '/solutions#report')
   assert.equal(find('   '), undefined)
   assert.equal(find('nothingmatchesxyz'), undefined)
+})
+test('ecosystem catalog stays consolidated and synchronized', () => {
+  const labs = products.find((p) => p.slug === 'labs')
+  assert.ok(labs)
+  assert.equal(labs.tools.length, 6)
+  assert.deepEqual(
+    labs.tools.map((t) => t.slug),
+    [
+      'qr-code-generator',
+      'photo-signature-resizer',
+      'video-toolkit',
+      'json-formatter',
+      'contrast-checker',
+      'unit-converter',
+    ],
+  )
+  assert(!labs.tools.some((t) => t.slug === 'image-resizer' || t.slug === 'image-converter'))
+
+  const play = products.find((p) => p.slug === 'play')
+  assert.equal(play?.tools.length, 6)
+  assert(play?.tools.some((t) => t.slug === '2048'))
+  assert(play?.tools.some((t) => t.slug === 'typing-sprint'))
+
+  const blog = products.find((p) => p.slug === 'blog')
+  assert.ok(blog)
+  assert(blog.tools.some((t) => t.slug === 'submit'))
+  assert(blog.tools.some((t) => t.slug === 'browser-media-pipelines'))
+  for (const removed of [
+    'combine-scans',
+    'pdf-size',
+    'csv-identifiers',
+    'mean-median',
+    'print-a-qr',
+    'meeting-notes',
+    'photo-signature-size',
+  ]) {
+    assert(!blog.tools.some((t) => t.slug === removed), 'Removed blog tutorial leaked: ' + removed)
+  }
+
+  const totalTools = products
+    .filter((p) => p.slug !== 'blog')
+    .reduce((sum, p) => sum + p.tools.length, 0)
+  assert.equal(totalTools, 26)
+  assert(site.description.includes('26 browser tools'))
+
+  assert(solutions.some((s) => s.slug === 'exam-forms'))
+  assert(solutions.some((s) => s.slug === 'video-captions'))
+  assert(articles.some((a) => a.slug === 'prepare-exam-documents-locally'))
 })
 test('category filters and multiword queries', () => {
   assert(matches('pdf documents', 'PDF & Documents'))

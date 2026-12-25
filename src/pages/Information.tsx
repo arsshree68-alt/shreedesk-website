@@ -43,6 +43,18 @@ export function Solutions() {
                       </Link>
                     ))}
                 </div>
+                {s.quickTools?.length ? (
+                  <>
+                    <h3>Open a tool directly</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {s.quickTools.map((qt) => (
+                        <Link key={qt.href} className="chip chip-tool" to={qt.href} reloadDocument>
+                          {qt.label} ↗
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                ) : null}
               </div>
             </section>
           )

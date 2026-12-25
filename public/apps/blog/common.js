@@ -3,25 +3,47 @@ const $=id=>document.getElementById(id)
 const tool=document.body.dataset.tool
 const workspace=$('work')
 const setup=html=>{workspace.innerHTML=html;workspace.oninput=()=>statusText('')}
-const statusText=(message,error=false)=>{$('status').textContent=message;$('status').className=error?'error':''}
-function el(tag,txt,cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
+const statusText=(message,error=false)=>{const s=$('status');if(!s)return;s.textContent=message;s.className=error?'error':''}
+function el(tag,txt,cls=''){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e}
 function button(text,action){const b=el('button',text);b.type='button';b.onclick=action;return b}
 function download(content,filename,type='text/plain;charset=utf-8'){
 const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type}))
 const a=el('a','Download');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 function formatSize(n){return n>1048576?(n/1048576).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 function guard(fn){return async e=>{const b=e?.currentTarget;try{if(b?.tagName==='BUTTON')b.disabled=true;statusText('');await fn(e)}catch(error){statusText(error?.message||String(error),true)}finally{if(b?.tagName==='BUTTON')b.disabled=false}}}
-async function copyText(node){try{await navigator.clipboard.writeText(node.value);statusText('Copied to clipboard.')}catch{node.select();statusText('Text selected. Use the copy command on your device.')}} 
+async function copyText(node){const val=typeof node==='string'?node:node.value;try{await navigator.clipboard.writeText(val);statusText('Copied to clipboard.')}catch{if(typeof node!=='string'&&node?.select){node.select();statusText('Text selected. Use the copy command on your device.')}else{statusText('Clipboard access blocked. Use Download instead.',true)}}}
 function canvasBlob(c,type='image/png',quality=.92){return new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(Error('Image too large. Try a smaller size.')),type,quality))}
 function imageFrom(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Choose a readable image file.'))};img.src=url})}
-function setupFilter(input,container,count){
+function setupFilter(input,container,count,catBar=null){
 const cards=[...container.querySelectorAll('a')]
-input.oninput=()=>{const words=input.value.trim().toLowerCase().split(/\s+/)
-let total=0;for(const card of cards){card.hidden=!words.every(w=>(card.innerText||card.textContent).toLowerCase().includes(w));if(!card.hidden)total++}
-count.textContent=total===cards.length?'':total?`${total} ${total===1?'match':'matches'}`:'No matches. Try a shorter search.'}
-input.onkeydown=e=>{if(e.key==='Enter')cards.find(c=>!c.hidden)?.click()}
+let activeCat='all'
+const apply=()=>{
+const words=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+let total=0
+for(const card of cards){
+const text=(card.innerText||card.textContent).toLowerCase()
+const cat=(card.dataset.cat||'').toLowerCase()
+const matchWords=!words.length||words.every(w=>text.includes(w))
+const matchCat=activeCat==='all'||cat===activeCat
+card.hidden=!(matchWords&&matchCat)
+if(!card.hidden)total++
 }
-if($('query'))setupFilter($('query'),$('cards'),$('count'))
+count.textContent=total===cards.length?'':total?`${total} ${total===1?'match':'matches'}`:'No matches. Try a shorter search.'
+}
+input.oninput=apply
+input.onkeydown=e=>{if(e.key==='Enter')cards.find(c=>!c.hidden)?.click()}
+if(catBar){
+const btns=[...catBar.querySelectorAll('button[data-cat]')]
+for(const btn of btns){
+btn.onclick=()=>{
+activeCat=(btn.dataset.cat||'all').toLowerCase()
+for(const b of btns)b.setAttribute('aria-pressed',b===btn?'true':'false')
+apply()
+}
+}
+}
+}
+if($('query'))setupFilter($('query'),$('cards'),$('count'),$('catBar'))
 if($('search')){
 const openSearch=()=>{$('finder').showModal();$('lookup').focus()}
 $('search').onclick=openSearch
