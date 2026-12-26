@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>ShreeDesk Video &amp; Image Editor — Cut, Merge, Audio &amp; Watermark Studio</title>
+  <meta name="description" content="Free all-in-one browser Video &amp; Image Editor: merge &amp; split clips, extract audio (WAV), remove or add watermarks (with Gemini &amp; Veo presets), resize for Reels/YouTube, and export MP4 or PNG privately with zero uploads.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://labs.shreedesk.in/studio/">
+  <meta property="og:title" content="ShreeDesk Video &amp; Image Editor — Free Online Studio">
+  <meta property="og:description" content="All-in-one editor to merge/split videos, extract audio, remove or add watermarks, resize for 9:16/16:9, and export MP4 or PNG — 100% private in your browser.">
+  <meta property="og:url" content="https://labs.shreedesk.in/studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.shreedesk.in/assets/share.png">
+  <link rel="icon" href="../assets/logo.webp">
+  <meta name="theme-color" content="#0f295c">
+  <link rel="stylesheet" href="./css/studio.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"ShreeDesk Video & Image Editor","url":"https://labs.shreedesk.in/studio/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","description":"All-in-one free online Video & Image Editor to merge and split video clips, extract WAV audio, remove visible watermarks (with Gemini and Veo presets), add custom logo or text watermarks, resize for Reels/YouTube, and export MP4 or PNG with zero uploads.","featureList":["Merge and split multiple video clips on a visual timeline","Extract original audio track to downloadable WAV","Remove visible watermarks and stamps with Gemini and Veo presets","Add custom PNG/SVG logo or text watermark","Dedicated Preview button and fast MP4 / PNG / ZIP export","100% private browser-local processing with zero uploads"],"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShreeDesk","item":"https://shreedesk.in/"},{"@type":"ListItem","position":2,"name":"ShreeDesk Labs","item":"https://labs.shreedesk.in/"},{"@type":"ListItem","position":3,"name":"Video & Image Editor","item":"https://labs.shreedesk.in/studio/"}]}]}</script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body data-mode="video">
+  <header class="sd-header">
+    <nav class="sd-nav" aria-label="Editor navigation">
+      <div class="sd-nav-left">
+        <a class="sd-brand" href="../">
+          <img src="../assets/logo.webp" alt="ShreeDesk logo" width="32" height="32">
+          ShreeDesk
+          <span class="sd-pill">Editor</span>
+        </a>
+        <a class="sd-back" href="../">← Labs</a>
+      </div>
+
+      <!-- Animated Sliding Mode Switch -->
+      <div id="modeTabs" class="sd-mode-tabs" role="tablist" aria-label="Editor mode" data-active="video">
+        <span class="sd-mode-slider" aria-hidden="true"></span>
+        <button id="tabVideo" type="button" role="tab" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="2" y="5" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+          Video
+        </button>
+        <button id="tabImage" type="button" role="tab" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+          Image
+        </button>
+      </div>
+
+      <div class="sd-nav-right">
+        <span id="statusBadge" class="sd-status-pill" hidden>Ready</span>
+        <span class="sd-privacy-badge"><span class="dot"></span>Private · On-Device</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="sd-main">
+    <!-- Hidden File Inputs -->
+    <label for="inputGallery" class="sr">Choose media from gallery</label>
+    <input id="inputGallery" type="file" accept="video/*,image/*" multiple hidden>
+    <label for="inputFiles" class="sr">Browse local device files</label>
+    <input id="inputFiles" type="file" multiple hidden>
+    <label for="inputAddClip" class="sr">Add video clip to join</label>
+    <input id="inputAddClip" type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.mkv" multiple hidden>
+    <label for="inputLogo" class="sr">Upload custom watermark logo</label>
+    <input id="inputLogo" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/webp,image/svg+xml,image/jpeg" hidden>
+
+    <!-- EMPTY UPLOAD SCREEN (Distinct Video vs Image copy + animation!) -->
+    <section id="emptyState" class="sd-empty" aria-label="Select media">
+      <div id="emptyCard" class="sd-empty-inner">
+        <div id="emptyIco" class="sd-empty-ico">
+          <svg id="emptySvgVideo" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="2" y="5" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+          <svg id="emptySvgImage" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+        </div>
+        <span id="emptyModeTag" class="sd-mode-tag">VIDEO MODE</span>
+        <h1 id="emptyTitle">Video Editor</h1>
+        <p id="emptyDesc">Cut, split, join multiple clips, extract audio, remove or add watermarks, resize for Reels/YouTube, and export clean MP4 right in your browser.</p>
+
+        <div class="sd-upload-btns">
+          <button id="btnGallery" type="button" class="sd-btn sd-btn-primary sd-btn-lg">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span id="btnGalleryLbl">Select Video</span>
+          </button>
+          <button id="btnFiles" type="button" class="sd-btn sd-btn-lg">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            Browse Device Files
+          </button>
+        </div>
+
+        <p id="emptyHint" class="sd-hint">Drag &amp; drop MP4, WebM or MOV (select 2+ videos to join them together).</p>
+
+        <details class="sd-mobile-helper">
+          <summary>Only seeing Google Photos? Tap here</summary>
+          <p>Tap <strong>Browse Device Files</strong> above to open your phone's local Files folder (Downloads, DCIM, Movies &amp; WhatsApp).</p>
+        </details>
+
+        <div class="sd-demo-row">
+          <button id="btnDemoPrimary" type="button" class="sd-btn sd-btn-sm">Try Demo Video</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE WORKSPACE -->
+    <section id="workspace" class="sd-workspace" hidden>
+      <!-- LEFT QUICK TOOL RAIL (Desktop around-the-screen controls) -->
+      <aside class="sd-left-rail" aria-label="Editor tools">
+        <button id="railRemove" type="button" class="sd-rail-btn is-active">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span>Remove WM</span>
+        </button>
+        <button id="railAdd" type="button" class="sd-rail-btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          <span>Add WM</span>
+        </button>
+        <button id="railClips" type="button" class="sd-rail-btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M8 4v16"/><path d="M16 4v16"/><path d="M4 12h16"/></svg>
+          <span>Clips / Edit</span>
+        </button>
+        <button id="railAudio" type="button" class="sd-rail-btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Audio</span>
+        </button>
+      </aside>
+
+      <!-- CENTER STAGE COLUMN -->
+      <div class="sd-center-col">
+        <!-- Top Action Strip -->
+        <div class="sd-toolbar">
+          <div class="sd-tool-group">
+            <div class="sd-seg" role="group" aria-label="Canvas view">
+              <button id="viewEdit" type="button" aria-pressed="true">Edit</button>
+              <button id="viewClean" type="button" aria-pressed="false">Clean</button>
+              <button id="viewSplit" type="button" aria-pressed="false">Compare</button>
+            </div>
+            <button id="btnPeek" type="button" class="sd-btn sd-btn-sm">Hold Original</button>
+          </div>
+          <div class="sd-tool-group">
+            <button id="btnUndo" type="button" class="sd-btn sd-btn-sm" disabled>Undo</button>
+            <button id="btnRedo" type="button" class="sd-btn sd-btn-sm" disabled>Redo</button>
+            <button id="btnChooseAnother" type="button" class="sd-btn sd-btn-sm">New File</button>
+            <button id="btnRemoveMedia" type="button" class="sd-btn sd-btn-sm sd-btn-danger">Remove</button>
+          </div>
+        </div>
+
+        <!-- Batch Image Strip -->
+        <div id="batchStrip" class="sd-batch-strip" hidden></div>
+
+        <!-- Main Canvas Screen -->
+        <div class="sd-card sd-stage-card">
+          <div id="stageWrap" class="sd-stage-wrap">
+            <canvas id="stageCanvas" class="sd-canvas"></canvas>
+          </div>
+          <div id="splitBar" class="sd-split-bar" style="margin-top:8px;" hidden>
+            <span>Original</span>
+            <label for="splitRange" class="sr">Compare slider</label>
+            <input id="splitRange" type="range" min="0" max="100" value="50">
+            <span id="splitVal">50%</span>
+          </div>
+          <!-- Dedicated Preview + Quick Meta Bar right under the Editor Screen -->
+          <div class="sd-preview-bar">
+            <div class="sd-tool-group">
+              <button id="btnPreviewToggle" type="button" class="sd-btn sd-btn-preview">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5L7 4.5z"/></svg>
+                <span id="previewLbl">Preview</span>
+              </button>
+              <button id="btnPrevFrame" type="button" class="sd-btn sd-btn-sm" hidden>−1f</button>
+              <button id="btnNextFrame" type="button" class="sd-btn sd-btn-sm" hidden>+1f</button>
+              <span id="timecode" class="sd-timecode" hidden>00:00.0 / 00:00.0</span>
+            </div>
+            <span id="mediaMeta" class="sd-meta-txt"></span>
+          </div>
+        </div>
+
+        <!-- Multi-Clip Timeline (Video Mode Only) -->
+        <div id="timelineCard" class="sd-card sd-timeline" hidden>
+          <div class="sd-transport">
+            <div class="sd-tool-group">
+              <button id="btnAddClip" type="button" class="sd-btn sd-btn-sm sd-btn-primary">+ Add Clip (Join)</button>
+              <button id="btnSplitClip" type="button" class="sd-btn sd-btn-sm">Split Here</button>
+              <button id="btnDeleteClip" type="button" class="sd-btn sd-btn-sm sd-btn-danger">Delete Clip</button>
+              <button id="btnExtractWav" type="button" class="sd-btn sd-btn-sm">Extract Audio</button>
+            </div>
+            <div class="sd-tool-group">
+              <button id="btnMute" type="button" class="sd-btn sd-btn-sm">Audio ON</button>
+              <button id="btnSnapPng" type="button" class="sd-btn sd-btn-sm">Save Frame</button>
+            </div>
+          </div>
+
+          <div id="clipStrip" class="sd-clip-strip" aria-label="Video clips timeline"></div>
+
+          <div id="trackWrap" class="sd-track-wrap" aria-label="Timeline scrubber">
+            <canvas id="filmstripCanvas" class="sd-filmstrip"></canvas>
+            <div id="trimShadeL" class="sd-trim-shade"></div>
+            <div id="trimShadeR" class="sd-trim-shade"></div>
+            <div id="trimHandleL" class="sd-trim-handle" title="Trim Start"></div>
+            <div id="trimHandleR" class="sd-trim-handle" title="Trim End"></div>
+            <div id="playhead" class="sd-playhead"></div>
+          </div>
+          <div class="sd-trim-row">
+            <button id="btnSetTrimIn" type="button" class="sd-btn sd-btn-sm">Set Start</button>
+            <span id="clipSummary" class="sd-hint" style="margin:0;">1 clip</span>
+            <button id="btnSetTrimOut" type="button" class="sd-btn sd-btn-sm">Set End</button>
+          </div>
+          <div id="rangeBars" class="sd-range-bars"></div>
+        </div>
+
+        <!-- Compact Side-by-Side Zoom Check -->
+        <div class="sd-card sd-loupe-card">
+          <div class="sd-loupe-head">
+            <h3>Zoom Check</h3>
+            <label for="loupeZoom" class="sr">Zoom level</label>
+            <select id="loupeZoom" class="sd-mini-sel">
+              <option value="2">2×</option>
+              <option value="3" selected>3×</option>
+              <option value="4">4×</option>
+            </select>
+          </div>
+          <div class="sd-loupe-grid">
+            <div class="sd-loupe-box">
+              <div class="sd-loupe-lbl"><span>Before</span><span id="loupeDims">—</span></div>
+              <canvas id="loupeOrig" width="260" height="140"></canvas>
+            </div>
+            <div class="sd-loupe-box">
+              <div class="sd-loupe-lbl is-clean"><span>After</span><span id="loupeMethod">Auto</span></div>
+              <canvas id="loupeClean" width="260" height="140"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT INSPECTOR PANEL -->
+      <aside class="sd-inspector" aria-label="Settings panel">
+        <div class="sd-ins-tabs" role="tablist" aria-label="Editor sections">
+          <button id="insTabRemove" type="button" role="tab" aria-pressed="true">Remove</button>
+          <button id="insTabReplace" type="button" role="tab" aria-pressed="false">Add Logo</button>
+          <button id="insTabEdit" type="button" role="tab" aria-pressed="false">Frame</button>
+          <button id="insTabAudio" type="button" role="tab" aria-pressed="false">Audio</button>
+        </div>
+
+        <!-- PANEL 1: REMOVE WATERMARK -->
+        <div id="insRemove" class="sd-card">
+          <div class="sd-sec-title">
+            <h3>Remove Watermark</h3>
+            <button id="btnAutoDetect" type="button" class="sd-btn sd-btn-sm sd-btn-primary">Auto-Detect</button>
+          </div>
+          <div class="sd-field">
+            <label for="profileSel">Presets</label>
+            <select id="profileSel">
+              <option value="auto">Auto-Detect (Gemini / Veo)</option>
+              <option value="gemini_legacy_48">Gemini Sparkle (Standard)</option>
+              <option value="gemini_legacy_96">Gemini Sparkle (HD)</option>
+              <option value="gemini_35_half">Gemini Sparkle (Compact)</option>
+              <option value="veo_1080">Veo Sparkle (1080p)</option>
+              <option value="veo_720">Veo Sparkle (720p)</option>
+            </select>
+          </div>
+          <p id="detectHint" class="sd-hint"></p>
+
+          <div class="sd-divider"></div>
+          <div class="sd-sec-title">
+            <h3>Selected Areas (<span id="boxCount">0</span>)</h3>
+            <div class="sd-tool-group">
+              <button id="btnAddBox" type="button" class="sd-btn sd-btn-sm">+ Box</button>
+              <button id="btnClearBoxes" type="button" class="sd-btn sd-btn-sm sd-btn-danger">Clear</button>
+            </div>
+          </div>
+          <div id="boxList" class="sd-box-list"></div>
+
+          <div id="boxEditor" hidden>
+            <div class="sd-divider"></div>
+            <div class="sd-field">
+              <label for="boxMethod">Mode</label>
+              <select id="boxMethod">
+                <option value="reverse_alpha">Gemini / Translucent Sparkle</option>
+                <option value="delogo">Smooth Patch (Opaque Logo)</option>
+                <option value="inpaint">Soft Blend (Photo Background)</option>
+                <option value="clone">Copy Nearby Area</option>
+              </select>
+            </div>
+            <div id="wrapPolarity" class="sd-field">
+              <label for="boxPolarity">Color</label>
+              <select id="boxPolarity">
+                <option value="light">Light / White</option>
+                <option value="dark">Dark / Black</option>
+              </select>
+            </div>
+            <div id="wrapStrength" class="sd-field">
+              <label for="boxStrength">Strength <b id="lblStrength">1.00×</b></label>
+              <input id="boxStrength" type="range" min="0.50" max="1.50" step="0.02" value="1.00">
+            </div>
+            <div class="sd-field">
+              <label for="boxFeather">Edge Softness <b id="lblFeather">2 px</b></label>
+              <input id="boxFeather" type="range" min="0" max="20" step="1" value="2">
+            </div>
+            <div id="wrapClone" hidden>
+              <div class="sd-grid-2">
+                <div class="sd-field"><label for="cloneOX">Offset X <b id="lblCloneX">-80</b></label><input id="cloneOX" type="range" min="-400" max="400" step="1" value="-80"></div>
+                <div class="sd-field"><label for="cloneOY">Offset Y <b id="lblCloneY">0</b></label><input id="cloneOY" type="range" min="-400" max="400" step="1" value="0"></div>
+              </div>
+            </div>
+            <div class="sd-grid-4">
+              <div class="sd-field"><label for="boxX">X</label><input id="boxX" type="number" min="0"></div>
+              <div class="sd-field"><label for="boxY">Y</label><input id="boxY" type="number" min="0"></div>
+              <div class="sd-field"><label for="boxW">W</label><input id="boxW" type="number" min="16"></div>
+              <div class="sd-field"><label for="boxH">H</label><input id="boxH" type="number" min="16"></div>
+            </div>
+            <div class="sd-nudge">
+              <button id="nudgeL" type="button" class="sd-btn sd-btn-sm">←</button>
+              <button id="nudgeU" type="button" class="sd-btn sd-btn-sm">↑</button>
+              <button id="nudgeD" type="button" class="sd-btn sd-btn-sm">↓</button>
+              <button id="nudgeR" type="button" class="sd-btn sd-btn-sm">→</button>
+            </div>
+            <div id="boxTimeWrap" class="sd-grid-2" hidden>
+              <div class="sd-field"><label for="boxStart">Start (s)</label><input id="boxStart" type="number" min="0" step="0.1"></div>
+              <div class="sd-field"><label for="boxEnd">End (s)</label><input id="boxEnd" type="number" min="0" step="0.1"></div>
+            </div>
+            <div class="sd-tool-group" style="margin-top:8px;">
+              <button id="btnDupBox" type="button" class="sd-btn sd-btn-sm">Duplicate</button>
+              <button id="btnToggleBox" type="button" class="sd-btn sd-btn-sm">ON/OFF</button>
+              <button id="btnDelBox" type="button" class="sd-btn sd-btn-sm sd-btn-danger">Delete</button>
+            </div>
+            <div class="sd-replace-cta">
+              <button id="btnQuickSnap" type="button" class="sd-btn sd-btn-primary sd-btn-sm sd-btn-block">Add My Logo Here →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: ADD WATERMARK / LOGO -->
+        <div id="insReplace" class="sd-card" hidden>
+          <div class="sd-sec-title"><h3>Add Watermark / Logo</h3></div>
+          <label class="sd-check"><input id="repEnabled" type="checkbox"><span>Show custom watermark / logo</span></label>
+          <button id="btnSnapRemoved" type="button" class="sd-btn sd-btn-primary sd-btn-sm sd-btn-block" style="margin-bottom:8px;">Place on Removed Area</button>
+          <div class="sd-grid-3" style="margin-bottom:10px;">
+            <button data-snap="tl" type="button" class="sd-btn sd-btn-sm snap-btn">Top Left</button>
+            <button data-snap="tr" type="button" class="sd-btn sd-btn-sm snap-btn">Top Right</button>
+            <button data-snap="center" type="button" class="sd-btn sd-btn-sm snap-btn">Center</button>
+            <button data-snap="bl" type="button" class="sd-btn sd-btn-sm snap-btn">Bot Left</button>
+            <button data-snap="br" type="button" class="sd-btn sd-btn-sm snap-btn">Bot Right</button>
+            <button data-snap="removed" type="button" class="sd-btn sd-btn-sm snap-btn">Same Spot</button>
+          </div>
+          <div class="sd-seg" style="width:100%;margin-bottom:10px;">
+            <button id="repKindBadge" type="button" aria-pressed="true" style="flex:1;">Text / Handle</button>
+            <button id="repKindImage" type="button" aria-pressed="false" style="flex:1;">Upload Logo</button>
+          </div>
+          <div id="repBadgeFields">
+            <div class="sd-field"><label for="repText">Text / Handle</label><input id="repText" type="text" value="@shree_desk" maxlength="40"></div>
+            <div class="sd-grid-2">
+              <div class="sd-field"><label for="repTextColor">Text</label><input id="repTextColor" type="color" value="#ffffff"></div>
+              <div class="sd-field"><label for="repBgColor">Box</label><input id="repBgColor" type="color" value="#1559ed"></div>
+            </div>
+            <label class="sd-check"><input id="repBgPill" type="checkbox" checked><span>Background pill</span></label>
+          </div>
+          <div id="repImageFields" hidden>
+            <button id="btnUploadLogo" type="button" class="sd-btn sd-btn-block">Upload PNG / SVG Logo</button>
+            <div id="savedLogos" class="sd-saved-logos"></div>
+          </div>
+          <div class="sd-divider"></div>
+          <div class="sd-field"><label for="repScale">Size <b id="lblRepScale">100%</b></label><input id="repScale" type="range" min="0.4" max="2.5" step="0.05" value="1"></div>
+          <div class="sd-field"><label for="repOpacity">Opacity <b id="lblRepOpacity">100%</b></label><input id="repOpacity" type="range" min="0.1" max="1" step="0.05" value="1"></div>
+          <div class="sd-field"><label for="repPad">Padding <b id="lblRepPad">10 px</b></label><input id="repPad" type="range" min="0" max="28" step="1" value="10"></div>
+          <div class="sd-field"><label for="repRadius">Roundness <b id="lblRepRadius">12 px</b></label><input id="repRadius" type="range" min="0" max="40" step="1" value="12"></div>
+          <div class="sd-grid-2">
+            <div class="sd-field"><label for="repRot">Rotate <b id="lblRepRot">0°</b></label><input id="repRot" type="range" min="-180" max="180" step="1" value="0"></div>
+            <div class="sd-field"><label for="repBlend">Blend</label><select id="repBlend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option></select></div>
+          </div>
+          <label class="sd-check"><input id="repShadow" type="checkbox" checked><span>Drop shadow</span></label>
+          <div id="repTimingWrap" hidden>
+            <div class="sd-divider"></div>
+            <label class="sd-check"><input id="repFullVideo" type="checkbox" checked><span>Show for full video</span></label>
+            <div id="repCustomTimes" class="sd-grid-3" hidden>
+              <div class="sd-field"><label for="repStart">Start (s)</label><input id="repStart" type="number" min="0" step="0.1" value="0"></div>
+              <div class="sd-field"><label for="repEnd">End (s)</label><input id="repEnd" type="number" min="0" step="0.1" value="5"></div>
+              <div class="sd-field"><label for="repFade">Fade (s)</label><input id="repFade" type="number" min="0" max="1.5" step="0.1" value="0.3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: FRAME & TEXT OVERLAY -->
+        <div id="insEdit" class="sd-card" hidden>
+          <div class="sd-sec-title"><h3>Canvas &amp; Color</h3></div>
+          <div class="sd-field">
+            <label for="aspectSel">Aspect Ratio</label>
+            <select id="aspectSel">
+              <option value="original">Original</option>
+              <option value="9:16">9:16 Reels / Shorts</option>
+              <option value="16:9">16:9 YouTube</option>
+              <option value="1:1">1:1 Square</option>
+              <option value="4:5">4:5 Portrait</option>
+            </select>
+          </div>
+          <div class="sd-field">
+            <label for="bgFillSel">Background</label>
+            <select id="bgFillSel">
+              <option value="blur">Soft Blur</option>
+              <option value="white">White</option>
+              <option value="black">Black</option>
+            </select>
+          </div>
+          <div class="sd-field"><label for="adjBright">Brightness <b id="lblBright">100%</b></label><input id="adjBright" type="range" min="60" max="150" step="1" value="100"></div>
+          <div class="sd-field"><label for="adjContrast">Contrast <b id="lblContrast">100%</b></label><input id="adjContrast" type="range" min="60" max="150" step="1" value="100"></div>
+          <div class="sd-divider"></div>
+          <div class="sd-sec-title"><h3>Text Caption</h3></div>
+          <label class="sd-check"><input id="extraEnabled" type="checkbox"><span>Add draggable caption text</span></label>
+          <div class="sd-field"><label for="extraText">Caption</label><input id="extraText" type="text" value="shreedesk.in" maxlength="60"></div>
+          <div class="sd-grid-2">
+            <div class="sd-field"><label for="extraColor">Text</label><input id="extraColor" type="color" value="#0c1933"></div>
+            <div class="sd-field"><label for="extraBg">Fill</label><input id="extraBg" type="color" value="#ffffff"></div>
+          </div>
+        </div>
+
+        <!-- PANEL 4: AUDIO -->
+        <div id="insAudio" class="sd-card" hidden>
+          <div class="sd-sec-title"><h3>Audio Controls</h3></div>
+          <div id="audioPanelVid">
+            <label class="sd-check"><input id="keepAudio" type="checkbox" checked><span>Keep original audio in export</span></label>
+            <div class="sd-field"><label for="vidVol">Volume <b id="lblVol">100%</b></label><input id="vidVol" type="range" min="0" max="1" step="0.05" value="1"></div>
+            <div class="sd-divider"></div>
+            <p class="sd-hint">Save the audio track of the active clip as a clean WAV file.</p>
+            <button id="btnExtractWavPanel" type="button" class="sd-btn sd-btn-primary sd-btn-block">Extract Audio (WAV)</button>
+          </div>
+          <p id="audioPanelImg" class="sd-hint" hidden>Audio tools are available in Video mode.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- DEDICATED BOTTOM EXPORT BAR (Clear Dark-Blue Export Button + Options!) -->
+    <section id="exportBar" class="sd-export-bar" aria-label="Export options" hidden>
+      <div class="sd-export-inner">
+        <!-- Video Export Controls -->
+        <div id="expVideoOpts" class="sd-export-opts">
+          <div class="sd-exp-field">
+            <label for="vidPreset">Quality</label>
+            <select id="vidPreset">
+              <option value="high">Original · HD MP4</option>
+              <option value="1080">1080p MP4</option>
+              <option value="720">720p Fast</option>
+            </select>
+          </div>
+          <span id="vidEngineInfo" class="sd-exp-hint"></span>
+          <button id="btnExportVid" type="button" class="sd-btn-export-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Export Video
+          </button>
+        </div>
+
+        <!-- Image Export Controls -->
+        <div id="expImageOpts" class="sd-export-opts" hidden>
+          <div class="sd-exp-field">
+            <label for="imgFmt">Format</label>
+            <select id="imgFmt">
+              <option value="image/png">PNG</option>
+              <option value="image/jpeg">JPG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+          <div class="sd-exp-field">
+            <label for="imgQuality">Quality <b id="lblImgQ">95%</b></label>
+            <input id="imgQuality" type="range" min="60" max="100" step="1" value="95">
+          </div>
+          <div class="sd-exp-field">
+            <label for="imgRes">Size</label>
+            <select id="imgRes">
+              <option value="1">Original</option>
+              <option value="2048">2K</option>
+              <option value="1920">1080p</option>
+              <option value="1280">720p</option>
+            </select>
+          </div>
+          <span id="imgEstSize" class="sd-exp-hint"></span>
+          <button id="btnDownloadZip" type="button" class="sd-btn sd-btn-sm" hidden>ZIP All</button>
+          <button id="btnShareImg" type="button" class="sd-btn sd-btn-sm" hidden>Share</button>
+          <button id="btnDownloadImg" type="button" class="sd-btn-export-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Export Image
+          </button>
+        </div>
+
+        <!-- Video Progress & Output -->
+        <div id="vidProgBox" class="sd-prog-box" hidden>
+          <div class="sd-prog-top">
+            <span id="vidProgLbl">Exporting…</span>
+            <button id="btnCancelVid" type="button" class="sd-btn sd-btn-sm sd-btn-danger">Cancel</button>
+          </div>
+          <div class="sd-prog-track"><div id="vidProgFill" class="sd-prog-fill"></div></div>
+          <p id="vidProgMeta" class="sd-hint" style="margin:4px 0 0;"></p>
+        </div>
+
+        <div id="vidResultBox" class="sd-result-row" hidden>
+          <video id="vidResultPreview" controls playsinline></video>
+          <div class="sd-result-actions">
+            <button id="btnDownloadVid" type="button" class="sd-btn-export-dark">Download Video</button>
+            <button id="btnShareVid" type="button" class="sd-btn sd-btn-sm" hidden>Save / Share</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Mobile Bottom Nav -->
+  <nav class="sd-mobile-bar" aria-label="Mobile actions">
+    <button id="mobRemove" type="button" class="is-active">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+      Remove
+    </button>
+    <button id="mobReplace" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+      Add Logo
+    </button>
+    <button id="mobClips" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M4 12h16"/></svg>
+      Clips
+    </button>
+    <button id="mobExport" type="button" class="mob-exp">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+      Export
+    </button>
+  </nav>
+
+  <footer class="sd-footer">
+    <div class="sd-footer-inner">
+      <span><strong>ShreeDesk Labs</strong> · Visible edits only · 100% private on your device</span>
+      <span><a href="../">All Tools</a> · <a href="https://shreedesk.in/">shreedesk.in</a> · <a href="../privacy/">Privacy</a></span>
+    </div>
+  </footer>
+
+  <div id="toastHost" class="sd-toast-host" aria-live="polite"></div>
+
+  <dialog id="confirmDlg" class="sd-dialog" aria-labelledby="dlgTitle">
+    <div class="sd-dialog-body">
+      <h2 id="dlgTitle">Confirm</h2>
+      <p id="dlgMsg">Are you sure?</p>
+      <div class="sd-dialog-actions">
+        <button id="dlgCancel" type="button" class="sd-btn">Cancel</button>
+        <button id="dlgOk" type="button" class="sd-btn sd-btn-danger">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

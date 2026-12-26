@@ -1,0 +1,9 @@
+# ShreeDesk Data
+
+> Free browser-local CSV & statistics tools at https://data.shreedesk.in/.
+
+- [CSV Cleaner](https://data.shreedesk.in/csv-cleaner/)
+- [Statistics Calculator](https://data.shreedesk.in/statistics-calculator/)
+- [CSV to JSON Converter](https://data.shreedesk.in/csv-to-json/)
+- [Bar Chart Maker](https://data.shreedesk.in/bar-chart-maker/)
+- [Full Sitemap](https://data.shreedesk.in/sitemap.xml)

@@ -1,0 +1,11 @@
+# ShreeDesk Play
+
+> Free ad-free Typing Test Studio & quick browser games at https://play.shreedesk.in/.
+
+- [Typing Test Studio](https://play.shreedesk.in/typing-test/): English, Hindi Unicode/Inscript, Hinglish, SSC CHSL/CGL DEST, MP CPCT & RRB NTPC scoring + WPM chart + PNG certificate.
+- [2048 Slide](https://play.shreedesk.in/2048/)
+- [Memory Match](https://play.shreedesk.in/memory-match/)
+- [Tic-Tac-Toe](https://play.shreedesk.in/tic-tac-toe/)
+- [Word Scramble](https://play.shreedesk.in/word-scramble/)
+- [Reaction Time Test](https://play.shreedesk.in/reaction-test/)
+- [Full Sitemap](https://play.shreedesk.in/sitemap.xml)

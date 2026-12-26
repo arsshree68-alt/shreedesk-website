@@ -1,0 +1,12 @@
+# ShreeDesk Labs
+
+> Free, private browser-local Video & Image Editor, exam photo/signature resizer, QR codes & developer tools at https://labs.shreedesk.in/.
+
+- [Video & Image Editor](https://labs.shreedesk.in/studio/): All-in-one editor to cut, split, join videos, extract audio (WAV), remove visible watermarks (Gemini & Veo presets), add custom logos/text, resize for Reels/YouTube & export MP4/PNG/ZIP.
+- [Photo, Signature & Image Resizer in KB](https://labs.shreedesk.in/photo-signature-resizer/): SSC, UPSC, IBPS, RRB, NEET, PAN (UTI/NSDL DPI headers), DOP stamp & Photo+Signature joiner.
+- [QR Code Generator](https://labs.shreedesk.in/qr-code-generator/)
+- [JSON Formatter & Validator](https://labs.shreedesk.in/json-formatter/)
+- [Colour Contrast Checker](https://labs.shreedesk.in/contrast-checker/)
+- [Unit Converter](https://labs.shreedesk.in/unit-converter/)
+- [Full Sitemap](https://labs.shreedesk.in/sitemap.xml)
+- [ShreeDesk Ecosystem](https://shreedesk.in/llms.txt)

@@ -1,0 +1,9 @@
+# ShreeDesk Office
+
+> Free browser-local productivity tools at https://office.shreedesk.in/.
+
+- [Document Editor](https://office.shreedesk.in/document-editor/)
+- [CSV Spreadsheet Editor](https://office.shreedesk.in/spreadsheet-editor/)
+- [Word & Character Counter](https://office.shreedesk.in/word-counter/)
+- [Task List](https://office.shreedesk.in/task-list/)
+- [Full Sitemap](https://office.shreedesk.in/sitemap.xml)

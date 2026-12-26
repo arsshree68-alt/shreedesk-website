@@ -1,0 +1,12 @@
+# ShreeDesk Blog
+
+> Technical engineering guides on client-side web apps, PDFs, media pipelines & privacy at https://blog.shreedesk.in/.
+
+- [Client-Side PDF Engineering](https://blog.shreedesk.in/client-side-pdf-engineering/)
+- [Browser Media Pipelines](https://blog.shreedesk.in/browser-media-pipelines/)
+- [JPEG Compression, DPI & EXIF](https://blog.shreedesk.in/image-compression-dpi-metadata/)
+- [CSV Data Integrity (RFC 4180)](https://blog.shreedesk.in/csv-data-integrity-rfc4180/)
+- [Robust Statistics](https://blog.shreedesk.in/robust-statistics-skewed-data/)
+- [Strict CSP Static Architecture](https://blog.shreedesk.in/strict-csp-static-architecture/)
+- [Submit a Post](https://blog.shreedesk.in/submit/)
+- [Full Sitemap](https://blog.shreedesk.in/sitemap.xml)

@@ -278,20 +278,23 @@ export const products: Product[] = [
     status: 'live',
     url: 'https://labs.shreedesk.in',
     local: '/apps/labs/',
-    description: 'Resize exam photos in KB, remove visible watermarks, edit videos with auto-captions and generate QR codes.',
+    description: 'Edit & merge videos, remove or add watermarks, resize exam photos in KB and generate QR codes.',
     overview:
-      'Use our unified Photo, Signature & Image Resizer, Gemini Image & Video Watermark Removers (visible overlays only), browser Video Editor with auto-captions and WAV audio export, QR generator, JSON formatter, contrast checker and unit converter.',
+      'Use our unified Video & Image Editor (cut, split, join clips, extract WAV audio, remove or add watermarks with Gemini & Veo presets), Photo/Signature Resizer in KB, QR generator, JSON formatter, contrast checker and unit converter.',
     uses: [
+      'Video & Image Editor',
       'QR code generator',
       'Photo, Signature & Image Resizer in KB',
-      'Gemini Image Watermark Remover',
-      'Video Editor',
-      'Gemini Video Watermark Remover',
       'JSON formatter and validator',
       'Colour contrast checker',
       'Unit converter',
     ],
     tools: [
+      {
+        slug: 'studio',
+        title: 'Video & Image Editor',
+        desc: 'All-in-one editor to cut, split, join videos, extract audio (WAV), remove or add watermarks (Gemini & Veo presets), resize & export MP4/PNG.',
+      },
       {
         slug: 'qr-code-generator',
         title: 'QR code generator',
@@ -301,21 +304,6 @@ export const products: Product[] = [
         slug: 'photo-signature-resizer',
         title: 'Photo, Signature & Image Resizer in KB',
         desc: 'Resize in KB & DPI (SSC, UPSC, IBPS, PAN), combine photo + signature, or batch convert WebP/JPG/PNG with EXIF stripping.',
-      },
-      {
-        slug: 'image-watermark-remover',
-        title: 'Gemini Image Watermark Remover',
-        desc: 'Remove visible sparkles, badges & stamps on single or batch images (Reverse Alpha, Delogo, Blur, Clone & ZIP) — zero uploads.',
-      },
-      {
-        slug: 'video-toolkit',
-        title: 'Video Editor',
-        desc: 'Waveform trim, auto-captions & SRT/VTT subtitles, 9:16 Reels or 16:9 YouTube framing, colour looks and WAV audio export.',
-      },
-      {
-        slug: 'video-watermark-remover',
-        title: 'Gemini Video Watermark Remover',
-        desc: 'Clean visible video sparkles & Veo badges with multi-box Start/End timing, audio preservation & local MP4/WebM export.',
       },
       {
         slug: 'json-formatter',

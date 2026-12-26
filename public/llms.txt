@@ -1,0 +1,36 @@
+# ShreeDesk
+
+> Free, privacy-first browser tools for documents, PDFs, exam photos, visible watermark removal, video editing, typing tests, CSV data, and quick utilities. Every tool runs 100% client-side with zero file uploads, no sign-up, and no ads.
+
+Created by Abhishek Raj Shrivastava (@shree_desk). Contact: shreedesk.ars@gmail.com
+
+## ShreeDesk Labs (Image, Video, Watermark & Dev Tools)
+- [ShreeDesk Labs Home](https://labs.shreedesk.in/): All 8 free browser utilities.
+- [Gemini Image Watermark Remover](https://labs.shreedesk.in/image-watermark-remover/): Clean visible corner sparkles, Nano Banana badges & stamps from PNG/JPG/WebP images you own (Reverse Alpha Unblending, Smart Delogo, Feather Blur, Clone Patch, Split Slider, Zoom Loupe, Batch ZIP). Visible overlays only — does not remove SynthID.
+- [Gemini Video Watermark Remover](https://labs.shreedesk.in/video-watermark-remover/): Clean visible video sparkles & Veo badges on MP4/WebM/MOV clips with multi-box Start/End timing, 4 removal modes, original audio preservation & local export. Visible overlays only — does not remove SynthID.
+- [Photo, Signature & Image Resizer in KB](https://labs.shreedesk.in/photo-signature-resizer/): Exam presets (SSC, UPSC, IBPS, RRB, NEET, PAN UTI/NSDL real DPI headers), Name/DOP stamp, Photo+Signature combiner, and batch WebP/JPG/PNG conversion with EXIF stripping.
+- [Video Editor Studio](https://labs.shreedesk.in/video-toolkit/): Trim on waveform, cut middle, offline auto-captions & SRT/VTT subtitles, 9:16 Reels/Shorts resize, colour looks, no forced watermark, and cut-aware WAV audio extraction.
+- [QR Code Generator](https://labs.shreedesk.in/qr-code-generator/): Downloadable QR codes for links or text.
+- [JSON Formatter & Validator](https://labs.shreedesk.in/json-formatter/): Validate, format, minify, and export JSON.
+- [Colour Contrast Checker](https://labs.shreedesk.in/contrast-checker/): WCAG contrast check with live preview.
+- [Unit Converter](https://labs.shreedesk.in/unit-converter/): Length, mass, area, temperature, and digital storage conversions.
+
+## ShreeDesk PDFMaster (PDF, Image, Excel, Word & OCR Suite)
+- [PDFMaster Home](https://pdf.shreedesk.in/): 50+ free offline-capable browser tools.
+- [PDF Tools](https://pdf.shreedesk.in/pdf): Merge, split, compress, sign, rotate, organize, watermark, protect, unlock, OCR, scan, page numbers, PDF to Word/Image/Text, images to PDF.
+- [Image Tools](https://pdf.shreedesk.in/image): Form photo, passport photo, social fit, compress, resize, crop, convert, rotate/flip, watermark, OCR, ID card.
+- [Excel & CSV Tools](https://pdf.shreedesk.in/excel): Merge, split, clean data, remove duplicates, CSV/XLSX conversion, Excel to PDF.
+- [Word Tools](https://pdf.shreedesk.in/word): Word to PDF, text to Word, Word to text.
+- [More Utilities](https://pdf.shreedesk.in/more): GST, EMI, Age, Percentage, Amount in Words, QR Code, Word Counter, Case Converter.
+
+## ShreeDesk Play (Typing Tests & Brain Games)
+- [Typing Test Studio](https://play.shreedesk.in/typing-test/): English, Hindi Unicode (Inscript), Hinglish, Custom Text, and official SSC CHSL/CGL DEST, MP CPCT & RRB NTPC exam scoring with live WPM chart, weak-keys drill, virtual keyboard & PNG certificate.
+- [2048 Slide](https://play.shreedesk.in/2048/), [Memory Match](https://play.shreedesk.in/memory-match/), [Tic-Tac-Toe](https://play.shreedesk.in/tic-tac-toe/), [Word Scramble](https://play.shreedesk.in/word-scramble/), [Reaction Time Test](https://play.shreedesk.in/reaction-test/).
+
+## ShreeDesk Office & Data
+- [ShreeDesk Office](https://office.shreedesk.in/): Document editor, CSV spreadsheet editor, word counter, task list.
+- [ShreeDesk Data](https://data.shreedesk.in/): CSV cleaner, statistics calculator (mean/median/quartiles/IQR outliers/histogram), CSV/JSON converter, PNG/SVG chart maker.
+
+## ShreeDesk Blog (Engineering Guides)
+- [ShreeDesk Blog](https://blog.shreedesk.in/): Deep engineering breakdowns on client-side PDFs, browser media pipelines, JPEG DPI/EXIF headers, CSV RFC 4180 security, statistics, and strict CSP.
+- [Submit a Post](https://blog.shreedesk.in/submit/): Static editorial article submission workflow.
