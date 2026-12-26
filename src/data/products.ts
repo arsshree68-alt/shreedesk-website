@@ -278,13 +278,15 @@ export const products: Product[] = [
     status: 'live',
     url: 'https://labs.shreedesk.in',
     local: '/apps/labs/',
-    description: 'Resize exam photos in KB, edit videos with auto-captions, generate QR codes and format JSON.',
+    description: 'Resize exam photos in KB, remove visible watermarks, edit videos with auto-captions and generate QR codes.',
     overview:
-      'Use our unified Photo, Signature & Image Resizer, browser Video Editor with auto-captions and WAV audio export, QR generator, JSON formatter, contrast checker and unit converter.',
+      'Use our unified Photo, Signature & Image Resizer, Gemini Image & Video Watermark Removers (visible overlays only), browser Video Editor with auto-captions and WAV audio export, QR generator, JSON formatter, contrast checker and unit converter.',
     uses: [
       'QR code generator',
       'Photo, Signature & Image Resizer in KB',
+      'Gemini Image Watermark Remover',
       'Video Editor',
+      'Gemini Video Watermark Remover',
       'JSON formatter and validator',
       'Colour contrast checker',
       'Unit converter',
@@ -301,9 +303,19 @@ export const products: Product[] = [
         desc: 'Resize in KB & DPI (SSC, UPSC, IBPS, PAN), combine photo + signature, or batch convert WebP/JPG/PNG with EXIF stripping.',
       },
       {
+        slug: 'image-watermark-remover',
+        title: 'Gemini Image Watermark Remover',
+        desc: 'Remove visible sparkles, badges & stamps on single or batch images (Reverse Alpha, Delogo, Blur, Clone & ZIP) — zero uploads.',
+      },
+      {
         slug: 'video-toolkit',
         title: 'Video Editor',
         desc: 'Waveform trim, auto-captions & SRT/VTT subtitles, 9:16 Reels or 16:9 YouTube framing, colour looks and WAV audio export.',
+      },
+      {
+        slug: 'video-watermark-remover',
+        title: 'Gemini Video Watermark Remover',
+        desc: 'Clean visible video sparkles & Veo badges with multi-box Start/End timing, audio preservation & local MP4/WebM export.',
       },
       {
         slug: 'json-formatter',
